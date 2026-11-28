@@ -1,0 +1,145 @@
+# TacoTD wave sets. A map plays the set named by its settings.waves (default: "default").
+#
+# Each wave has a bonus (money paid when it is cleared) and groups, one line each:
+#   "<enemy> x<count> (every <ms>ms) (after <ms>ms) (path <id>)"
+#   every: gap between two enemies of the group (default 1000ms; "1.5s" also works)
+#   after: delay from the wave's start to the group's first enemy (default 0)
+#   path:  the path id they walk (default: the map's paths in turn)
+#
+# After the last wave the game is won, unless the set is endless: then the last wave repeats,
+# with every enemy's health raised by endless-health-step (0.15 = +15%) per extra wave.
+sets:
+  default:
+    endless: false
+    endless-health-step: 0.15
+    waves:
+      1:
+        bonus: 100
+        groups:
+          - "grunt x8 every 1000ms"
+      2:
+        bonus: 110
+        groups:
+          - "grunt x14 every 800ms"
+      3:
+        bonus: 120
+        groups:
+          - "grunt x10 every 800ms"
+          - "runner x6 every 600ms after 4000ms"
+      4:
+        bonus: 130
+        groups:
+          - "runner x16 every 500ms"
+      5:
+        bonus: 150
+        groups:
+          - "grunt x12 every 600ms"
+          - "bones x6 every 1200ms after 3000ms"
+      6:
+        bonus: 160
+        groups:
+          - "buzz x10 every 400ms"
+          - "grunt x10 every 700ms after 2000ms"
+      7:
+        bonus: 170
+        groups:
+          - "bones x12 every 900ms"
+          - "runner x10 every 400ms after 5000ms"
+      8:
+        bonus: 180
+        groups:
+          - "spider x5 every 1800ms"
+          - "grunt x15 every 500ms after 2000ms"
+      9:
+        bonus: 190
+        groups:
+          - "wisp x8 every 1000ms"
+          - "bones x10 every 800ms after 3000ms"
+      10:
+        bonus: 250
+        groups:
+          - "brute x4 every 2500ms"
+          - "runner x20 every 350ms after 2000ms"
+      11:
+        bonus: 200
+        groups:
+          - "brute x6 every 2000ms"
+          - "buzz x16 every 300ms after 4000ms"
+      12:
+        bonus: 210
+        groups:
+          - "spider x8 every 1500ms"
+          - "wisp x8 every 900ms after 3000ms"
+      13:
+        bonus: 220
+        groups:
+          - "golem x2 every 6000ms"
+          - "bones x16 every 600ms after 1000ms"
+      14:
+        bonus: 230
+        groups:
+          - "runner x30 every 250ms"
+          - "brute x6 every 1500ms after 5000ms"
+      15:
+        bonus: 300
+        groups:
+          - "golem x4 every 4000ms"
+          - "wisp x14 every 600ms after 2000ms"
+      16:
+        bonus: 250
+        groups:
+          - "brute x12 every 1200ms"
+          - "spider x8 every 1200ms after 3000ms"
+      17:
+        bonus: 260
+        groups:
+          - "buzz x30 every 200ms"
+          - "golem x3 every 4000ms after 3000ms"
+      18:
+        bonus: 270
+        groups:
+          - "golem x6 every 3000ms"
+          - "bones x20 every 400ms after 2000ms"
+          - "wisp x12 every 700ms after 6000ms"
+      19:
+        bonus: 300
+        groups:
+          - "brute x16 every 900ms"
+          - "spider x12 every 1000ms after 4000ms"
+          - "buzz x20 every 250ms after 8000ms"
+      20:
+        bonus: 500
+        groups:
+          - "grunt x20 every 300ms"
+          - "golem x4 every 3000ms after 3000ms"
+          - "taco-king x1 after 12000ms"
+
+  endless:
+    endless: true
+    endless-health-step: 0.25
+    waves:
+      1:
+        bonus: 100
+        groups:
+          - "grunt x10 every 900ms"
+      2:
+        bonus: 120
+        groups:
+          - "grunt x10 every 700ms"
+          - "runner x8 every 500ms after 3000ms"
+      3:
+        bonus: 140
+        groups:
+          - "bones x10 every 900ms"
+          - "buzz x8 every 400ms after 2000ms"
+      4:
+        bonus: 160
+        groups:
+          - "brute x4 every 2000ms"
+          - "spider x4 every 1500ms after 3000ms"
+      5:
+        bonus: 200
+        groups:
+          - "golem x2 every 5000ms"
+          - "runner x16 every 300ms after 2000ms"
+          - "wisp x8 every 800ms after 5000ms"

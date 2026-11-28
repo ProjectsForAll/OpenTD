@@ -1,0 +1,144 @@
+# TacoTD enemies. Waves (waves.yml) name them by their key.
+#
+#   name:       MiniMessage name shown above the enemy
+#   entity:     any living entity type (ZOMBIE, PHANTOM, RAVAGER, ...)
+#   health:     TacoTD health; towers deal TacoTD damage, vanilla damage never applies
+#   speed:      blocks per second along the path
+#   reward:     money for killing it
+#   damage:     lives lost when it reaches an exit
+#   movement:   GROUND or AIR (AIR flies fly-height blocks above the path; only towers with
+#               effect-type ALL or AIR hit it)
+#   fly-height: AIR only; defaults to enemies.default-fly-height in config.yml
+#   type:       what a tower's damage.buff.type matches (FLESH, BONE, STONE, ...)
+#   modifiers:  what a tower's damage.buff.modifier matches; BOSS is also what effect-type
+#               BOSS and NON_BOSS towers look at
+#   scale:      entity size multiplier
+#   children:   enemies spawned where it dies, as id: count
+enemies:
+  grunt:
+    name: "<green>Grunt"
+    entity: ZOMBIE
+    health: 20
+    speed: 2.0
+    reward: 4
+    damage: 1
+    movement: GROUND
+    type: FLESH
+    modifiers: []
+    scale: 1.0
+
+  runner:
+    name: "<yellow>Runner"
+    entity: ZOMBIE
+    health: 14
+    speed: 3.6
+    reward: 5
+    damage: 1
+    movement: GROUND
+    type: FLESH
+    modifiers: [FAST]
+    scale: 0.7
+
+  bones:
+    name: "<white>Bones"
+    entity: SKELETON
+    health: 35
+    speed: 2.2
+    reward: 6
+    damage: 2
+    movement: GROUND
+    type: BONE
+    modifiers: []
+    scale: 1.0
+
+  brute:
+    name: "<gold>Brute"
+    entity: HUSK
+    health: 90
+    speed: 1.5
+    reward: 12
+    damage: 3
+    movement: GROUND
+    type: FLESH
+    modifiers: [ARMORED]
+    scale: 1.25
+
+  spider:
+    name: "<dark_red>Brood Mother"
+    entity: SPIDER
+    health: 60
+    speed: 2.4
+    reward: 8
+    damage: 2
+    movement: GROUND
+    type: FLESH
+    modifiers: []
+    scale: 1.0
+    children:
+      cave-spider: 3
+
+  cave-spider:
+    name: "<red>Hatchling"
+    entity: CAVE_SPIDER
+    health: 12
+    speed: 3.2
+    reward: 2
+    damage: 1
+    movement: GROUND
+    type: FLESH
+    modifiers: []
+    scale: 1.0
+
+  wisp:
+    name: "<aqua>Wisp"
+    entity: PHANTOM
+    health: 30
+    speed: 3.0
+    reward: 7
+    damage: 2
+    movement: AIR
+    fly-height: 3.0
+    type: SPIRIT
+    modifiers: []
+    scale: 0.8
+
+  buzz:
+    name: "<yellow>Buzz"
+    entity: BEE
+    health: 10
+    speed: 4.2
+    reward: 3
+    damage: 1
+    movement: AIR
+    fly-height: 2.0
+    type: FLESH
+    modifiers: [FAST]
+    scale: 1.0
+
+  golem:
+    name: "<gray>Stone Golem"
+    entity: IRON_GOLEM
+    health: 260
+    speed: 1.1
+    reward: 25
+    damage: 5
+    movement: GROUND
+    type: STONE
+    modifiers: [ARMORED]
+    scale: 0.8
+    children:
+      bones: 2
+
+  taco-king:
+    name: "<gradient:#ffb347:#ff5e3a><bold>Taco King</bold></gradient>"
+    entity: RAVAGER
+    health: 2500
+    speed: 0.8
+    reward: 250
+    damage: 50
+    movement: GROUND
+    type: STONE
+    modifiers: [BOSS, ARMORED]
+    scale: 1.2
+    children:
+      brute: 4

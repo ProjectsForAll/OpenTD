@@ -1,0 +1,44 @@
+# TacoTD tower 'venom'. Every key is described in the README; the file name is the tower id.
+tower:
+  name: "<dark_green>Venom Spitter"
+  description:
+    - "Poisons: damage every half second"
+    - "for three seconds."
+  icon: SLIME_BALL
+  cost: 400
+  buyable: true
+  structure:
+    0: MOSS_BLOCK  # Bottom block
+    1: MOSSY_STONE_BRICKS
+    2: TOWER_SHOOTER  # the tower shooter block -> a head
+  shooter:
+    material: ZOMBIE_HEAD
+    texture: ""  # base64 skin texture, for PLAYER_HEAD
+    owner: ""    # or a player name whose skin to use
+  targeting:
+    range: 8.0
+    cooldown: 1500  # milliseconds between shots
+    priority: FIRST  # FIRST, LAST, STRONG, WEAK, CLOSE
+  damage:
+    hit-type: PURE_DAMAGE  # can be: PURE_DAMAGE, SPLASH
+    splash-radius: 2.5
+    effect-type: ALL  # can be: ALL, GROUND, AIR, BOSS, NON_BOSS
+    pulse: # if enabled, damages the enemy every $rate millis and stops after $total millis
+      enabled: true
+      timing:
+        # in milliseconds
+        rate: 500
+        total: 3000
+    amount: 3
+    slow:
+      enabled: false
+      percent: 0.5  # 0.5 = half speed
+      duration: 2000
+    buff:
+      enabled: true
+      type: FLESH  # enemy type matched, or ANY
+      modifier: ANY  # enemy modifier matched, or ANY
+      percent: 1.50 # 1.0 = 100
+  upgrade:
+    to: ""
+    cost: 0

@@ -1,0 +1,46 @@
+# TacoTD tower 'sniper'. Every key is described in the README; the file name is the tower id.
+tower:
+  name: "<white>Sniper Nest"
+  description:
+    - "Long range, slow, hard hitting."
+    - "Aims at the strongest enemy."
+  icon: BOW
+  cost: 350
+  buyable: true
+  structure:
+    0: OAK_LOG  # Bottom block
+    1: OAK_LOG
+    2: OAK_LOG
+    3: OAK_FENCE
+    4: TOWER_SHOOTER  # the tower shooter block -> a head
+  shooter:
+    material: SKELETON_SKULL
+    texture: ""  # base64 skin texture, for PLAYER_HEAD
+    owner: ""    # or a player name whose skin to use
+  targeting:
+    range: 20.0
+    cooldown: 2200  # milliseconds between shots
+    priority: STRONG  # FIRST, LAST, STRONG, WEAK, CLOSE
+  damage:
+    hit-type: PURE_DAMAGE  # can be: PURE_DAMAGE, SPLASH
+    splash-radius: 2.5
+    effect-type: ALL  # can be: ALL, GROUND, AIR, BOSS, NON_BOSS
+    pulse: # if enabled, damages the enemy every $rate millis and stops after $total millis
+      enabled: false
+      timing:
+        # in milliseconds
+        rate: 1000
+        total: 3000
+    amount: 40
+    slow:
+      enabled: false
+      percent: 0.5  # 0.5 = half speed
+      duration: 2000
+    buff:
+      enabled: false
+      type: ANY  # enemy type matched, or ANY
+      modifier: ANY  # enemy modifier matched, or ANY
+      percent: 1.00 # 1.0 = 100
+  upgrade:
+    to: "sniper-2"
+    cost: 450

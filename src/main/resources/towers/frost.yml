@@ -1,0 +1,44 @@
+# TacoTD tower 'frost'. Every key is described in the README; the file name is the tower id.
+tower:
+  name: "<aqua>Frost Spire"
+  description:
+    - "Slows everything near its target."
+    - "Deals little damage itself."
+  icon: BLUE_ICE
+  cost: 300
+  buyable: true
+  structure:
+    0: PACKED_ICE  # Bottom block
+    1: BLUE_ICE
+    2: TOWER_SHOOTER  # the tower shooter block -> a head
+  shooter:
+    material: PLAYER_HEAD
+    texture: ""  # base64 skin texture, for PLAYER_HEAD
+    owner: ""    # or a player name whose skin to use
+  targeting:
+    range: 6.0
+    cooldown: 1200  # milliseconds between shots
+    priority: FIRST  # FIRST, LAST, STRONG, WEAK, CLOSE
+  damage:
+    hit-type: SPLASH  # can be: PURE_DAMAGE, SPLASH
+    splash-radius: 2.0
+    effect-type: ALL  # can be: ALL, GROUND, AIR, BOSS, NON_BOSS
+    pulse: # if enabled, damages the enemy every $rate millis and stops after $total millis
+      enabled: false
+      timing:
+        # in milliseconds
+        rate: 1000
+        total: 3000
+    amount: 2
+    slow:
+      enabled: true
+      percent: 0.5  # 0.5 = half speed
+      duration: 2000
+    buff:
+      enabled: false
+      type: ANY  # enemy type matched, or ANY
+      modifier: ANY  # enemy modifier matched, or ANY
+      percent: 1.00 # 1.0 = 100
+  upgrade:
+    to: ""
+    cost: 0

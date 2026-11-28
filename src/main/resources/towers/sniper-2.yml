@@ -1,0 +1,45 @@
+# TacoTD tower 'sniper-2'. Every key is described in the README; the file name is the tower id.
+tower:
+  name: "<dark_gray>Deadeye Nest"
+  description:
+    - "Even longer range and bigger shots."
+  icon: CROSSBOW
+  cost: 350
+  buyable: false
+  structure:
+    0: DARK_OAK_LOG  # Bottom block
+    1: DARK_OAK_LOG
+    2: DARK_OAK_LOG
+    3: DARK_OAK_FENCE
+    4: TOWER_SHOOTER  # the tower shooter block -> a head
+  shooter:
+    material: WITHER_SKELETON_SKULL
+    texture: ""  # base64 skin texture, for PLAYER_HEAD
+    owner: ""    # or a player name whose skin to use
+  targeting:
+    range: 26.0
+    cooldown: 1800  # milliseconds between shots
+    priority: STRONG  # FIRST, LAST, STRONG, WEAK, CLOSE
+  damage:
+    hit-type: PURE_DAMAGE  # can be: PURE_DAMAGE, SPLASH
+    splash-radius: 2.5
+    effect-type: ALL  # can be: ALL, GROUND, AIR, BOSS, NON_BOSS
+    pulse: # if enabled, damages the enemy every $rate millis and stops after $total millis
+      enabled: false
+      timing:
+        # in milliseconds
+        rate: 1000
+        total: 3000
+    amount: 85
+    slow:
+      enabled: false
+      percent: 0.5  # 0.5 = half speed
+      duration: 2000
+    buff:
+      enabled: true
+      type: ANY  # enemy type matched, or ANY
+      modifier: BOSS  # enemy modifier matched, or ANY
+      percent: 1.50 # 1.0 = 100
+  upgrade:
+    to: ""
+    cost: 0
