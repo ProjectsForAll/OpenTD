@@ -1,0 +1,89 @@
+plugins {
+    id 'java'
+
+    // Lombok
+    id 'io.freefair.lombok' version '9.7.0'
+}
+
+// Compile target. 26.3 is the primary server line; other lines can be checked with
+//   .\gradlew.bat compileJava '-PpaperApi=<version>'
+def paperApi = findProperty('paperApi') ?: '26.3.build.175-stable'
+
+group = properties['group']
+version = properties['version']
+
+// paper-api 26.x ships Java 25 class files, which only a JDK 25 javac can read, so the
+// toolchain is 25. The plugin itself is compiled for Java 11 (`options.release`), the same
+// language level as BukkitOfUtils: no records, switch expressions or instanceof patterns.
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+repositories {
+    mavenCentral()
+    mavenLocal()
+
+    maven {
+        url = 'https://repo.papermc.io/repository/maven-public/'
+    }
+
+    maven {
+        url = 'https://repo.codemc.io/repository/streamline-essentials/'
+    }
+
+    // WorldEdit's own artifacts, which FastAsyncWorldEdit's API refers to.
+    maven {
+        url = 'https://maven.enginehub.org/repo/'
+    }
+}
+
+dependencies {
+    // Paper
+    compileOnly "io.papermc.paper:paper-api:${paperApi}"
+
+    // BukkitOfUtils (BOU) is provided by a separate server plugin.
+    // Never shade or ship it.
+    compileOnly 'gg.drak:BukkitOfUtils:1.19.6'
+
+    // FastAsyncWorldEdit: maps are FAWE schematics. Only its API is used.
+    compileOnly platform('com.intellectualsites.bom:bom-newest:1.56')
+    compileOnly 'com.fastasyncworldedit:FastAsyncWorldEdit-Core'
+    compileOnly('com.fastasyncworldedit:FastAsyncWorldEdit-Bukkit') {
+        transitive = false
+    }
+}
+
+// paper-api declares Java 25 as its minimum; this lets a Java 11 compile resolve it anyway.
+configurations.named('compileClasspath') {
+    attributes {
+        attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 25)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 11
+    options.compilerArgs += ['-Xlint:deprecation']
+}
+
+processResources {
+    def props = [
+            name   : project.name,
+            version: project.version,
+            main   : "${project.group}.${project.name.toLowerCase()}.${project.name}",
+    ]
+
+    inputs.properties(props)
+
+    filteringCharset = 'UTF-8'
+
+    filesMatching('plugin.yml') {
+        expand(props)
+    }
+}
+
+tasks.named('jar', Jar) {
+    archiveFileName.set("${project.name}-${project.version}.jar")
+}

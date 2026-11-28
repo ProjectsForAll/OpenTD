@@ -1,0 +1,65 @@
+name: '${name}'
+version: '${version}'
+main: '${main}'
+
+api-version: '26.3'
+
+author: Drak
+description: Tower defense games on FastAsyncWorldEdit maps, with an in-game map editor.
+
+depend: [BukkitOfUtils]
+softdepend: [FastAsyncWorldEdit, WorldEdit]
+
+# Commands must all be declared here: TacoTD binds each one by name at startup.
+commands:
+  tacotd:
+    description: Play tower defense maps, and administer them
+    usage: /td (list|play <map>|join <player>|leave|start|spawn|help|admin <subcommand>)
+    aliases: [td, taco]
+    permission: tacotd.play
+  tdpos1:
+    description: Set corner 1 of your map bounds selection to where you stand
+    usage: /tdpos1
+    permission: tacotd.admin.edit
+  tdpos2:
+    description: Set corner 2 of your map bounds selection to where you stand
+    usage: /tdpos2
+    permission: tacotd.admin.edit
+
+permissions:
+  tacotd.play:
+    description: /td list, play, join, leave, start and spawn
+    default: true
+  tacotd.admin:
+    description: Every /td admin subcommand
+    default: op
+    children:
+      tacotd.admin.*: true
+  tacotd.admin.*:
+    description: Every /td admin subcommand
+    default: op
+    children:
+      tacotd.admin.edit: true
+      tacotd.admin.manage: true
+      tacotd.admin.info: true
+      tacotd.admin.end: true
+      tacotd.admin.set-main-spawn: true
+      tacotd.admin.reload: true
+  tacotd.admin.edit:
+    description: /td admin create, edit, save, exit, discard, name, description, path and placement, and /tdpos1 and /tdpos2
+    default: op
+  tacotd.admin.manage:
+    description: /td admin delete, enable, disable and set
+    default: op
+  tacotd.admin.info:
+    description: /td admin help, info, list, towers, enemies, waves and games
+    default: op
+  tacotd.admin.end:
+    description: /td admin end, to stop a player's game
+    default: op
+  tacotd.admin.set-main-spawn:
+    description: /td admin set-main-spawn
+    default: op
+  tacotd.admin.reload:
+    description: /td admin reload
+    default: op
