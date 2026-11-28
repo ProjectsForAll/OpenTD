@@ -668,7 +668,9 @@ public final class ArenaService {
 
     @SuppressWarnings("unchecked")
     private static <T extends Entity> T spawnOf(World world, Location at, Class<T> type, Consumer<Entity> setup) {
-        return world.spawn(at, type, setup::accept);
+        // No vanilla spawn randomising: it would add jockey riders and gear, and a mob carrying a
+        // passenger cannot be teleported along its path.
+        return world.spawn(at, type, false, setup::accept);
     }
 
     private void name(Enemy enemy) {
@@ -716,6 +718,8 @@ public final class ArenaService {
             if (tower.getBeamer() != null && tower.getBeamOffTick() > 0 && game.getTicks() >= tower.getBeamOffTick()) {
                 Entity beamer = Bukkit.getEntity(tower.getBeamer());
                 if (beamer instanceof Guardian) {
+                    // The laser is its own synced state; clearing the target alone leaves it drawn.
+                    ((Guardian) beamer).setLaser(false);
                     ((Guardian) beamer).setTarget(null);
                 }
                 tower.setBeamOffTick(0L);
@@ -865,8 +869,9 @@ public final class ArenaService {
         }
         game.setMoney(game.getMoney() - type.getCost());
         PlacedTower tower = new PlacedTower(spot, game.spot(spot), type, type.getCost());
-        build(game, tower);
+        // In the map before it is built, so its hitbox is sized to the structure.
         game.getTowers().put(spot, tower);
+        build(game, tower);
         broadcastBar(game, "game.built", "player", player.getName(), "tower", Text.raw(type.getName()), "money", game.getMoney());
         player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, 0.5F, 1.4F);
     }
@@ -1081,6 +1086,25 @@ public final class ArenaService {
             new TowerShopMenu(player, spot).open();
         }
         return true;
+    }
+
+    /**
+     * The placement spot of the tower in the player's game that {@code block} is part of, or
+     * null. Right clicks on a tower usually land on its blocks rather than on the hitbox that
+     * wraps them.
+     */
+    public Integer towerAt(Player player, Block block) {
+        ArenaInstance game = gameOf(player);
+        if (game == null || block == null || game.getState() == ArenaInstance.State.ENDING) {
+            return null;
+        }
+        Location at = block.getLocation();
+        for (PlacedTower tower : game.getTowers().values()) {
+            if (tower.getReplaced().containsKey(at)) {
+                return tower.getSpot();
+            }
+        }
+        return null;
     }
 
     // ---- messages -----------------------------------------------------------------------

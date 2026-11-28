@@ -74,10 +74,23 @@ public final class ArenaListener implements Listener {
         }
     }
 
-    /** Mobs and falling blocks change nothing in the TacoTD world outside edit sessions. */
+    /** Whether {@code location} lies in a running game; edit sessions keep vanilla block behaviour. */
+    private boolean inGame(org.bukkit.Location location) {
+        if (!plugin.getTdWorld().contains(location.getWorld())) {
+            return false;
+        }
+        for (ArenaInstance game : plugin.getArenas().all()) {
+            if (game.contains(location)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Mobs and falling blocks change nothing in a game's map. */
     @EventHandler(priority = EventPriority.LOW)
     public void onEntityChangeBlock(EntityChangeBlockEvent event) {
-        if (plugin.getTdWorld().contains(event.getBlock().getWorld()) && !(event.getEntity() instanceof Player)) {
+        if (!(event.getEntity() instanceof Player) && inGame(event.getBlock().getLocation())) {
             event.setCancelled(true);
         }
     }
@@ -85,7 +98,15 @@ public final class ArenaListener implements Listener {
     /** Mobs trampling farmland or turtle eggs. */
     @EventHandler(priority = EventPriority.LOW)
     public void onEntityInteract(EntityInteractEvent event) {
-        if (plugin.getTdWorld().contains(event.getBlock().getWorld())) {
+        if (inGame(event.getBlock().getLocation())) {
+            event.setCancelled(true);
+        }
+    }
+
+    /** Enemies stay what they are: a drowning zombie or frozen skeleton would leave its path untracked. */
+    @EventHandler(priority = EventPriority.LOW)
+    public void onTransform(org.bukkit.event.entity.EntityTransformEvent event) {
+        if (ArenaService.isEnemy(event.getEntity())) {
             event.setCancelled(true);
         }
     }
@@ -169,6 +190,15 @@ public final class ArenaListener implements Listener {
         if (event.getAction() == Action.RIGHT_CLICK_BLOCK) {
             // Doors, chests, buttons and the like in the map stay as built.
             event.setUseInteractedBlock(org.bukkit.event.Event.Result.DENY);
+            // A tower's own blocks open its menu, before any held hotbar item acts.
+            Integer tower = plugin.getArenas().towerAt(player, event.getClickedBlock());
+            if (tower != null) {
+                event.setCancelled(true);
+                if (!debounce(player)) {
+                    new TowerMenu(player, tower).open();
+                }
+                return;
+            }
         }
         String tool = EditTools.tool(event.getItem());
         if (tool == null) {
