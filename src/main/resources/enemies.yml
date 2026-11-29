@@ -1,8 +1,8 @@
-# TacoTD enemies. Waves (waves.yml) name them by their key.
+# OpenTD enemies. Waves (waves.yml) name them by their key.
 #
 #   name:       MiniMessage name shown above the enemy
 #   entity:     any living entity type (ZOMBIE, PHANTOM, RAVAGER, ...)
-#   health:     TacoTD health; towers deal TacoTD damage, vanilla damage never applies
+#   health:     OpenTD health; towers deal OpenTD damage, vanilla damage never applies
 #   speed:      blocks per second along the path
 #   reward:     money for killing it
 #   damage:     lives lost when it reaches an exit

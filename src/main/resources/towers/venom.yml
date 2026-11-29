@@ -1,4 +1,4 @@
-# TacoTD tower 'venom'. Every key is described in the README; the file name is the tower id.
+# OpenTD tower 'venom'. Every key is described in the README; the file name is the tower id.
 tower:
   name: "<dark_green>Venom Spitter"
   description:

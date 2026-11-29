@@ -1,4 +1,4 @@
-# TacoTD tower 'pebble-2'. Every key is described in the README; the file name is the tower id.
+# OpenTD tower 'pebble-2'. Every key is described in the README; the file name is the tower id.
 tower:
   name: "<gray>Boulder Tower"
   description:

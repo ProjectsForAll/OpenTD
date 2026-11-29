@@ -1,6 +1,6 @@
-# TacoTD
+# OpenTD
 
-TacoTD is a tower defense game for Paper 26.3. Enemies march along paths that admins draw on
+OpenTD is a tower defense game for Paper 26.3. Enemies march along paths that admins draw on
 their own maps. Players spend shared money on towers that stand on placement pads, and each
 tower shoots its target with a guardian beam. Every game runs in its own copy of the map, so
 any number of groups can play at once.
@@ -84,9 +84,9 @@ Change map settings with `/td admin set <map> <setting> <value>`:
 | `waves` | Wave set from `waves.yml` |
 | `max-players` | Players per game |
 
-## Towers (`plugins/TacoTD/towers/<id>.yml`)
+## Towers (`plugins/OpenTD/towers/<id>.yml`)
 
-TacoTD ships with ten towers:
+OpenTD ships with ten towers:
 - Pebble → Boulder
 - Sniper → Deadeye
 - Cannon → Dragon Cannon
@@ -183,17 +183,17 @@ Permissions:
 
 | Node | What it gives |
 |---|---|
-| `tacotd.play` | Playing (everyone) |
-| `tacotd.admin.edit` | Creating and editing maps |
-| `tacotd.admin.manage` | enable, disable, delete and set |
-| `tacotd.admin.info` | The listings |
-| `tacotd.admin.end` | Ending someone's game |
-| `tacotd.admin.set-main-spawn` | Setting the main spawn |
-| `tacotd.admin.reload` | Reloading |
-| `tacotd.admin` | Every admin node |
+| `opentd.play` | Playing (everyone) |
+| `opentd.admin.edit` | Creating and editing maps |
+| `opentd.admin.manage` | enable, disable, delete and set |
+| `opentd.admin.info` | The listings |
+| `opentd.admin.end` | Ending someone's game |
+| `opentd.admin.set-main-spawn` | Setting the main spawn |
+| `opentd.admin.reload` | Reloading |
+| `opentd.admin` | Every admin node |
 
 ## Building
 
 ```powershell
-.\gradlew.bat build    # build/libs/TacoTD-<version>.jar
+.\gradlew.bat build    # build/libs/OpenTD-<version>.jar
 ```

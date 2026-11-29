@@ -1,4 +1,4 @@
-# TacoTD tower 'sniper-2'. Every key is described in the README; the file name is the tower id.
+# OpenTD tower 'sniper-2'. Every key is described in the README; the file name is the tower id.
 tower:
   name: "<dark_gray>Deadeye Nest"
   description:

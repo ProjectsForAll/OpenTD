@@ -8,60 +8,60 @@ author: Drak
 description: Tower defense games on WorldEdit maps, with an in-game map editor.
 
 depend: [BukkitOfUtils]
-# FastAsyncWorldEdit provides the WorldEdit API too; it is listed so TacoTD loads after it.
+# FastAsyncWorldEdit provides the WorldEdit API too; it is listed so OpenTD loads after it.
 # On a NeoForge hybrid (NeoFastPaper, Youer) the WorldEdit mod works too: mods load before plugins.
 softdepend: [WorldEdit, FastAsyncWorldEdit]
 
-# Commands must all be declared here: TacoTD binds each one by name at startup.
+# Commands must all be declared here: OpenTD binds each one by name at startup.
 commands:
-  tacotd:
+  opentd:
     description: Play tower defense maps, and administer them
     usage: /td (list|play <map>|join <player>|leave|start|spawn|party <subcommand>|help|admin <subcommand>)
-    aliases: [td, taco]
-    permission: tacotd.play
+    aliases: [td, otd]
+    permission: opentd.play
   tdpos1:
     description: Set corner 1 of your map bounds selection to where you stand
     usage: /tdpos1
-    permission: tacotd.admin.edit
+    permission: opentd.admin.edit
   tdpos2:
     description: Set corner 2 of your map bounds selection to where you stand
     usage: /tdpos2
-    permission: tacotd.admin.edit
+    permission: opentd.admin.edit
 
 permissions:
-  tacotd.play:
+  opentd.play:
     description: /td list, play, join, leave, start, spawn and party
     default: true
-  tacotd.admin:
+  opentd.admin:
     description: Every /td admin subcommand
     default: op
     children:
-      tacotd.admin.*: true
-  tacotd.admin.*:
+      opentd.admin.*: true
+  opentd.admin.*:
     description: Every /td admin subcommand
     default: op
     children:
-      tacotd.admin.edit: true
-      tacotd.admin.manage: true
-      tacotd.admin.info: true
-      tacotd.admin.end: true
-      tacotd.admin.set-main-spawn: true
-      tacotd.admin.reload: true
-  tacotd.admin.edit:
+      opentd.admin.edit: true
+      opentd.admin.manage: true
+      opentd.admin.info: true
+      opentd.admin.end: true
+      opentd.admin.set-main-spawn: true
+      opentd.admin.reload: true
+  opentd.admin.edit:
     description: /td admin create, edit, save, exit, discard, name, description, path and placement, and /tdpos1 and /tdpos2
     default: op
-  tacotd.admin.manage:
+  opentd.admin.manage:
     description: /td admin delete, enable, disable and set
     default: op
-  tacotd.admin.info:
+  opentd.admin.info:
     description: /td admin help, info, list, towers, enemies, waves and games
     default: op
-  tacotd.admin.end:
+  opentd.admin.end:
     description: /td admin end, to stop a player's game
     default: op
-  tacotd.admin.set-main-spawn:
+  opentd.admin.set-main-spawn:
     description: /td admin set-main-spawn
     default: op
-  tacotd.admin.reload:
+  opentd.admin.reload:
     description: /td admin reload
     default: op

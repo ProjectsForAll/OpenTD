@@ -6,7 +6,7 @@
 > `{USER HOME}/.claude/CLAUDE.md` (e.g. `C:\Users\<user>\.claude\CLAUDE.md`).
 > Read it as well; rules there apply unless this file overrides them.
 
-# TacoTD
+# OpenTD
 
 A tower defense plugin for **Paper 26.3** built on BukkitOfUtils (BOU). It plays like Bloons
 TD but is its own game. `PROJECT-PLAN.md` is the user's original design. The plugin follows
@@ -17,7 +17,7 @@ sessions and stashes copy DungeonQuest (`C:\Development\Java\Plugins\DungeonQues
 ## Build
 
 ```powershell
-.\gradlew.bat build          # build/libs/TacoTD-<version>.jar
+.\gradlew.bat build          # build/libs/OpenTD-<version>.jar
 ```
 
 - Compiled for **Java 25** (`options.release = 25`) on a JDK 25 toolchain. This differs from
@@ -54,13 +54,13 @@ sessions and stashes copy DungeonQuest (`C:\Development\Java\Plugins\DungeonQues
   tick so ending a game never freezes the server. Never call the WorldEdit API off the main
   thread: plain WorldEdit is not thread-safe, unlike FAWE.
 
-## Layout (`src/main/java/gg/drak/tacotd`)
+## Layout (`src/main/java/gg/drak/opentd`)
 
 | Package | Contents |
 |---|---|
-| `TacoTD` | `BetterPlugin` main; builds every service in `onBaseEnabled()`; holds `ENEMY_KEY`/`PART_KEY`; is a world generator (`VoidGenerator`) |
+| `OpenTD` | `BetterPlugin` main; builds every service in `onBaseEnabled()`; holds `ENEMY_KEY`/`PART_KEY`; is a world generator (`VoidGenerator`) |
 | `config/` | BOU `SimpleConfiguration`: `MainConfig` (`config.yml`), `Messages` (`messages.yml`, MiniMessage) |
-| `world/` | `VoidGenerator`, `TDWorld` (the TacoTD world: wiped on start, frozen at night, X-stretch allocator) |
+| `world/` | `VoidGenerator`, `TDWorld` (the OpenTD world: wiped on start, frozen at night, X-stretch allocator) |
 | `map/` | `TDMap` (a map: settings, spawn, paths, placement spots), `MapPath`, `MapRegistry` (`maps/<id>/`), `Offset`, `Schematics` (WorldEdit save/paste/clear: world work on the main thread, file IO on its own thread) |
 | `edit/` | `EditInstance` + `EditService` (edit sessions), `EditTools`, `EditListener`, `EditMenu`, `PathsMenu` |
 | `arena/` | `ArenaInstance` + `ArenaService` (games: waves, movement, towers, money, lives), `Enemy`, `PlacedTower`, `ArenaItems` (hotbar), `ArenaListener` (arena rules and clicks), `TowerShopMenu`, `TowerMenu`, `TowerInfo` |
@@ -70,27 +70,27 @@ sessions and stashes copy DungeonQuest (`C:\Development\Java\Plugins\DungeonQues
 | `instance/` | `Instance` base, `InstanceListener` (stay inside, quit/join, respawn), `Passage` |
 | `profile/` | `StashService` (`stashes/<uuid>.yml`), `MainSpawn` |
 | `gui/` | `Menu`/`Buttons`, copied from DungeonQuest (BOU `ScreenInstance` + `GuiLayout` shell) |
-| `commands/` | `BaseCommand` (BOU `SimplifiedCommand`), `TacoCommand`, `PosCommand` |
+| `commands/` | `BaseCommand` (BOU `SimplifiedCommand`), `OpenTDCommand`, `PosCommand` |
 | `util/` | `Text` (MiniMessage), `Tasks` (BOU `TaskManager`), `Locations`, `Cuboid`, `Items` |
 
 ## Commands
 
 | Command | Permission | Purpose |
 |---|---|---|
-| `/td (list\|play <map>\|join <player>\|leave\|start\|spawn\|help)` (aliases `/tacotd`, `/taco`) | `tacotd.play` | Play. `start` sends the next wave; `spawn` leaves any instance for the main spawn |
-| `/td party (info\|create\|invite <player>\|accept (<player>)\|deny (<player>)\|leave\|kick <player>\|promote <player>\|disband\|chat <message>\|help)` | `tacotd.play` | Parties. `invite` makes a party if needed; the leader's `/td play` brings every free member |
-| `/td admin create <map>` | `tacotd.admin.edit` | Make a map; a player is put straight into a blank edit instance |
-| `/td admin edit <map>`, `save`, `exit`, `discard` | `tacotd.admin.edit` | Edit sessions (`edit` creates the map if missing) |
-| `/td admin name <text>`, `description <text>` | `tacotd.admin.edit` | Set the edited map's name/description (MiniMessage; saved with the session) |
-| `/td admin path (<id>\|delete <id>)`, `placement` | `tacotd.admin.edit` | Choose/create the current path, delete one; get a "Place Placement Block" |
-| `/tdpos1`, `/tdpos2` | `tacotd.admin.edit` | Bounds selection corners where the editor stands |
-| `/td admin enable\|disable\|delete <map>`, `set <map> <setting> <value>` | `tacotd.admin.manage` | Settings: `name`, `description`, `time`, `lives`, `money`, `waves`, `max-players` |
-| `/td admin help\|info <map>\|list\|towers\|enemies\|waves\|games` | `tacotd.admin.info` | Listings |
-| `/td admin end <player>` | `tacotd.admin.end` | Stop a player's game |
-| `/td admin set-main-spawn`, `reload` | `tacotd.admin.set-main-spawn`, `tacotd.admin.reload` | |
+| `/td (list\|play <map>\|join <player>\|leave\|start\|spawn\|help)` (aliases `/opentd`, `/otd`) | `opentd.play` | Play. `start` sends the next wave; `spawn` leaves any instance for the main spawn |
+| `/td party (info\|create\|invite <player>\|accept (<player>)\|deny (<player>)\|leave\|kick <player>\|promote <player>\|disband\|chat <message>\|help)` | `opentd.play` | Parties. `invite` makes a party if needed; the leader's `/td play` brings every free member |
+| `/td admin create <map>` | `opentd.admin.edit` | Make a map; a player is put straight into a blank edit instance |
+| `/td admin edit <map>`, `save`, `exit`, `discard` | `opentd.admin.edit` | Edit sessions (`edit` creates the map if missing) |
+| `/td admin name <text>`, `description <text>` | `opentd.admin.edit` | Set the edited map's name/description (MiniMessage; saved with the session) |
+| `/td admin path (<id>\|delete <id>)`, `placement` | `opentd.admin.edit` | Choose/create the current path, delete one; get a "Place Placement Block" |
+| `/tdpos1`, `/tdpos2` | `opentd.admin.edit` | Bounds selection corners where the editor stands |
+| `/td admin enable\|disable\|delete <map>`, `set <map> <setting> <value>` | `opentd.admin.manage` | Settings: `name`, `description`, `time`, `lives`, `money`, `waves`, `max-players` |
+| `/td admin help\|info <map>\|list\|towers\|enemies\|waves\|games` | `opentd.admin.info` | Listings |
+| `/td admin end <player>` | `opentd.admin.end` | Stop a player's game |
+| `/td admin set-main-spawn`, `reload` | `opentd.admin.set-main-spawn`, `opentd.admin.reload` | |
 
 A new admin subcommand needs these four things:
-- an entry in `TacoCommand.ADMIN_SUBCOMMANDS`;
+- an entry in `OpenTDCommand.ADMIN_SUBCOMMANDS`;
 - a case in `group()`;
 - a case in `admin()`;
 - a line in `help.admin`.
@@ -100,7 +100,7 @@ Its group's node must also exist in `plugin.yml`.
 ## Conventions
 
 - Every command must be declared in `plugin.yml`, because BOU binds it by name when the command
-  object is constructed. Construct each command once, in `TacoTD.onBaseEnabled()`.
+  object is constructed. Construct each command once, in `OpenTD.onBaseEnabled()`.
 - `SimpleConfiguration.init()` runs from the superclass constructor, before subclass fields
   exist. Config classes therefore keep no instance fields, and message defaults are a static map.
 - Read whole numbers with `int` defaults. A `Long` default comes back as an `Integer` from
@@ -109,7 +109,7 @@ Its group's node must also exist in `plugin.yml`.
   pass `Text.raw(...)` for values that are themselves MiniMessage, such as map names, enemy
   names and tower names.
 - Menus close through `Menu.closeThen(...)`, never `closeInventory()` inside a click.
-- **The TacoTD world** (`world.name`, default `tacotd_world`):
+- **The OpenTD world** (`world.name`, default `opentd_world`):
   - It is never saved, and its chunks are wiped on every start.
   - Its time is frozen at `world.time` (18000, night), so enemies never burn.
   - Each player sees their map's `settings.time` through `setPlayerTime(time, false)`, which is reset on leaving.
@@ -179,7 +179,7 @@ Its group's node must also exist in `plugin.yml`.
     longest-standing member, and a party down to one member ends.
   - Party membership does not tie anyone to a game: leaving the game keeps the party, and
     leaving the party keeps the game.
-- Players and editors cannot teleport out of their instance except through TacoTD:
+- Players and editors cannot teleport out of their instance except through OpenTD:
   `Passage.allow`/`done` wraps every teleport the plugin makes.
 - The default towers, `enemies.yml` and `waves.yml` are written from the jar only when absent.
   The `towers/` folder is filled only when the folder itself does not exist, so towers a

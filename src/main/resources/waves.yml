@@ -1,4 +1,4 @@
-# TacoTD wave sets. A map plays the set named by its settings.waves (default: "default").
+# OpenTD wave sets. A map plays the set named by its settings.waves (default: "default").
 #
 # Each wave has a bonus (money paid when it is cleared) and groups, one line each:
 #   "<enemy> x<count> (every <ms>ms) (after <ms>ms) (path <id>)"
