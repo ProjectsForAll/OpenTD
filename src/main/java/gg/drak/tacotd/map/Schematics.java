@@ -2,7 +2,6 @@ package gg.drak.tacotd.map;
 
 import com.sk89q.worldedit.EditSession;
 import com.sk89q.worldedit.WorldEdit;
-import com.sk89q.worldedit.bukkit.BukkitAdapter;
 import com.sk89q.worldedit.extent.clipboard.BlockArrayClipboard;
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import com.sk89q.worldedit.extent.clipboard.io.BuiltInClipboardFormat;
@@ -33,8 +32,9 @@ import org.bukkit.World;
 
 /**
  * Maps as WorldEdit schematics: saving an edited region, pasting a map into an instance and
- * clearing an instance afterwards. Only the WorldEdit API is used, so WorldEdit or
- * FastAsyncWorldEdit (which provides the same API) can be installed.
+ * clearing an instance afterwards. Only the WorldEdit API is used, so the WorldEdit or
+ * FastAsyncWorldEdit plugin, or the WorldEdit mod on a NeoForge hybrid, can be installed.
+ * {@link WorldEditBridge} turns Bukkit worlds into WorldEdit worlds for each of them.
  *
  * <p>WorldEdit only changes or reads a world safely on the main thread, so every world operation
  * runs there. Reading and writing schematic files runs on this class's own worker thread. Every
@@ -46,8 +46,8 @@ import org.bukkit.World;
  * A map is pasted with its lowest corner at the given point and its air skipped, so pasting only
  * touches the map's own blocks; the slot it lands in must already be empty.
  *
- * <p>This class is only created once WorldEdit (or FastAsyncWorldEdit) is known to be enabled
- * ({@link gg.drak.tacotd.TacoTD#worldEditPresent()}), since it refers to their API.
+ * <p>This class is only created once the WorldEdit API is known to be there
+ * ({@link WorldEditBridge#available()}), since it refers to it.
  */
 public final class Schematics {
     /** 16 x 16 block columns, at full height, cleared per tick. */
@@ -76,7 +76,7 @@ public final class Schematics {
 
     private static EditSession session(World world) {
         return WorldEdit.getInstance().newEditSessionBuilder()
-                .world(BukkitAdapter.adapt(world))
+                .world(WorldEditBridge.adapt(world))
                 .maxBlocks(-1)
                 .build();
     }
@@ -111,7 +111,7 @@ public final class Schematics {
      */
     public CompletableFuture<Long> save(World world, Cuboid region, File file) {
         return onMain(() -> {
-            CuboidRegion area = new CuboidRegion(BukkitAdapter.adapt(world), min(region), max(region));
+            CuboidRegion area = new CuboidRegion(WorldEditBridge.adapt(world), min(region), max(region));
             BlockArrayClipboard clipboard = new BlockArrayClipboard(area);
             clipboard.setOrigin(area.getMinimumPoint());
             try (EditSession session = session(world)) {
@@ -202,7 +202,7 @@ public final class Schematics {
         try (EditSession session = session(world)) {
             for (int i = from; i < to; i++) {
                 Cuboid column = columns.get(i);
-                CuboidRegion area = new CuboidRegion(BukkitAdapter.adapt(world), min(column), max(column));
+                CuboidRegion area = new CuboidRegion(WorldEditBridge.adapt(world), min(column), max(column));
                 session.setBlocks((com.sk89q.worldedit.regions.Region) area, BlockTypes.AIR.getDefaultState());
             }
         } catch (Throwable throwable) {

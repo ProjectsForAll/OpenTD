@@ -9,6 +9,7 @@ description: Tower defense games on WorldEdit maps, with an in-game map editor.
 
 depend: [BukkitOfUtils]
 # FastAsyncWorldEdit provides the WorldEdit API too; it is listed so TacoTD loads after it.
+# On a NeoForge hybrid (NeoFastPaper, Youer) the WorldEdit mod works too: mods load before plugins.
 softdepend: [WorldEdit, FastAsyncWorldEdit]
 
 # Commands must all be declared here: TacoTD binds each one by name at startup.

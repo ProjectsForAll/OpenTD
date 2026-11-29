@@ -32,6 +32,15 @@ sessions and stashes copy DungeonQuest (`C:\Development\Java\Plugins\DungeonQues
   - WorldEdit `worldedit-core` + `worldedit-bukkit` 7.4.6 (EngineHub repo). Only the plain
     WorldEdit API is used, never FAWE-only calls, so WorldEdit or FastAsyncWorldEdit can be
     installed.
+  - On a NeoForge + Paper hybrid (NeoFastPaper at `C:\Development\Java\ServerSoftware\NeoFastPaper`,
+    Youer), the **WorldEdit NeoForge mod** works too. It has no `BukkitAdapter`, so every
+    Bukkit world goes through `map/WorldEditBridge.adapt`. The bridge uses `BukkitAdapter` when
+    the plugin is there. Otherwise it passes `CraftWorld.getHandle()` (the `ServerLevel`) to
+    `NeoForgeAdapter.get().fromNativeWorld`, by reflection. `WorldEditBridge.source()` detects
+    the mod through `net.neoforged.fml.ModList` (mod id `worldedit`). Never import
+    `com.sk89q.worldedit.bukkit.*` outside the bridge. Plugin classloaders on NeoFastPaper have
+    the game-layer loader as parent, so the mod's `com.sk89q.worldedit.*` classes resolve.
+    The mod path is **untested** on a running server.
 
   Nothing is shaded.
 - There are no tests. **Status (2026-11-28):** smoke-tested on Paper 26.3-262 with BOU 1.19.6,

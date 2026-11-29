@@ -14,6 +14,7 @@ import gg.drak.tacotd.instance.InstanceListener;
 import gg.drak.tacotd.instance.Passage;
 import gg.drak.tacotd.map.MapRegistry;
 import gg.drak.tacotd.map.Schematics;
+import gg.drak.tacotd.map.WorldEditBridge;
 import gg.drak.tacotd.profile.MainSpawn;
 import gg.drak.tacotd.profile.StashService;
 import gg.drak.tacotd.tower.TowerRegistry;
@@ -22,7 +23,6 @@ import gg.drak.tacotd.world.TDWorld;
 import gg.drak.tacotd.world.VoidGenerator;
 import host.plas.bou.BetterPlugin;
 import lombok.Getter;
-import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.entity.Entity;
@@ -80,10 +80,12 @@ public final class TacoTD extends BetterPlugin {
         mainSpawn = new MainSpawn(this);
         stashes = new StashService(this);
         passage = new Passage();
-        if (worldEditPresent()) {
+        String worldEdit = WorldEditBridge.source();
+        if (worldEdit != null) {
             schematics = new Schematics();
+            logInfo("Using the WorldEdit API from " + worldEdit + ".");
         } else {
-            logWarning("WorldEdit is not installed: maps cannot be played or edited until it is.");
+            logWarning("WorldEdit is not installed (as a plugin or a NeoForge mod): maps cannot be played or edited until it is.");
         }
         arenas = new ArenaService(this);
         editor = new EditService(this);
@@ -143,10 +145,12 @@ public final class TacoTD extends BetterPlugin {
         maps.load();
     }
 
-    /** Whether a plugin providing the WorldEdit API is enabled: WorldEdit, or FastAsyncWorldEdit. */
+    /**
+     * Whether the WorldEdit API is installed: the WorldEdit or FastAsyncWorldEdit plugin, or the
+     * WorldEdit mod on a NeoForge hybrid.
+     */
     public static boolean worldEditPresent() {
-        return Bukkit.getPluginManager().isPluginEnabled("WorldEdit")
-                || Bukkit.getPluginManager().isPluginEnabled("FastAsyncWorldEdit");
+        return WorldEditBridge.available();
     }
 
     /** Whether another instance, played or edited, may be made now. */
