@@ -41,9 +41,19 @@ public final class Messages extends SimpleConfiguration {
                 + "<newline><white>/td list</white> <dark_gray>-</dark_gray> <gray>maps you can play"
                 + "<newline><white>/td play <map></white> <dark_gray>-</dark_gray> <gray>start a game"
                 + "<newline><white>/td join <player></white> <dark_gray>-</dark_gray> <gray>join someone's game"
+                + "<newline><white>/td party help</white> <dark_gray>-</dark_gray> <gray>play with friends in a party"
                 + "<newline><white>/td start</white> <dark_gray>-</dark_gray> <gray>send the next wave"
                 + "<newline><white>/td leave</white> <dark_gray>-</dark_gray> <gray>leave your game"
                 + "<newline><white>/td spawn</white> <dark_gray>-</dark_gray> <gray>go to the main spawn");
+        d("help.party", "{prefix}<gray>Party commands:"
+                + "<newline><white>/td party</white> <dark_gray>-</dark_gray> <gray>who is in your party"
+                + "<newline><white>/td party invite <player></white> <dark_gray>-</dark_gray> <gray>invite someone (makes a party)"
+                + "<newline><white>/td party accept|deny (<player>)</white> <dark_gray>-</dark_gray> <gray>answer an invite"
+                + "<newline><white>/td party leave</white> <dark_gray>-</dark_gray> <gray>leave your party"
+                + "<newline><white>/td party kick|promote <player></white> <dark_gray>-</dark_gray> <gray>leader only"
+                + "<newline><white>/td party disband</white> <dark_gray>-</dark_gray> <gray>leader only"
+                + "<newline><white>/td party chat <message></white> <dark_gray>-</dark_gray> <gray>talk to your party"
+                + "<newline><gray>The leader's <white>/td play <map></white> brings the whole party.");
         d("help.admin-hint", "<gray>Admin commands: <white>/td admin help</white>");
         d("help.admin", "{prefix}<gray>Admin commands:"
                 + "<newline><white>/td admin create <map></white> <dark_gray>-</dark_gray> <gray>make a map and edit it"
@@ -108,6 +118,40 @@ public final class Messages extends SimpleConfiguration {
         d("game.lost-subtitle", "<gray>You made it to wave <white>{wave}");
         d("game.won", "{prefix}<green>You defended {map}<green>!");
         d("game.lost", "{prefix}<red>{map} <red>fell on wave <white>{wave}</white>.");
+
+        // ---- parties --------------------------------------------------------------------
+        d("party.created", "{prefix}<green>Made a party. <gray>It holds <white>{max}</white> players; add them with <white>/td party invite <player></white>.");
+        d("party.already-in", "{prefix}<red>You are already in a party. <gray>Leave it with <white>/td party leave</white>.");
+        d("party.not-in", "{prefix}<red>You are not in a party.");
+        d("party.not-leader", "{prefix}<red>Only the party leader can do that.");
+        d("party.invite-self", "{prefix}<red>You cannot invite yourself.");
+        d("party.already-member", "{prefix}<red><white>{player}</white> is already in your party.");
+        d("party.target-in-party", "{prefix}<red><white>{player}</white> is already in a party.");
+        d("party.full", "{prefix}<red>That party is full ({max} players).");
+        d("party.invite-sent", "{prefix}<green>Invited <white>{player}</white> <gray>(open for {seconds} seconds).");
+        d("party.invite-received", "{prefix}<white>{player}</white> <gray>invited you to their party. "
+                + "<click:run_command:'/td party accept {player}'><hover:show_text:'<green>Join the party'><green>[Accept]</green></hover></click> "
+                + "<click:run_command:'/td party deny {player}'><hover:show_text:'<red>Turn it down'><red>[Deny]</red></hover></click>");
+        d("party.no-invites", "{prefix}<red>You have no open party invites.");
+        d("party.no-invite-from", "{prefix}<red>You have no open invite from <white>{player}</white>.");
+        d("party.many-invites", "{prefix}<yellow>You have several invites; name one: <white>{players}</white>");
+        d("party.pending", "{prefix}<gray>Open invites from: <white>{players}</white>");
+        d("party.you-joined", "{prefix}<green>You joined <white>{player}</white>'s party <gray>({size}/{max}).");
+        d("party.joined", "{prefix}<white>{player}</white> <gray>joined the party.");
+        d("party.denied", "{prefix}<gray>Turned down <white>{player}</white>'s invite.");
+        d("party.invite-denied", "{prefix}<white>{player}</white> <gray>turned down your invite.");
+        d("party.left", "{prefix}<gray>You left your party.");
+        d("party.member-left", "{prefix}<white>{player}</white> <gray>left the party.");
+        d("party.kicked", "{prefix}<yellow>You were removed from your party.");
+        d("party.not-member", "{prefix}<red><white>{player}</white> is not in your party.");
+        d("party.new-leader", "{prefix}<white>{player}</white> <gray>now leads the party.");
+        d("party.disbanded", "{prefix}<yellow>Your party ended.");
+        d("party.chat", "<dark_gray>[<light_purple>Party</light_purple>]</dark_gray> <white>{player}</white><dark_gray>:</dark_gray> <gray>{message}");
+        d("party.info", "{prefix}<gray>Party <dark_gray>(</dark_gray><white>{size}/{max}</white><dark_gray>)</dark_gray>: "
+                + "<gray>leader <white>{leader}</white><gray>, members <white>{members}");
+        d("party.only-leader-plays", "{prefix}<red>Only your party leader can start a game. <gray>Use <white>/td party leave</white> to play alone.");
+        d("party.member-busy", "{prefix}<yellow><white>{player}</white> is playing or editing and stays behind.");
+        d("party.too-big", "{prefix}<red>{map} <red>takes up to <white>{max}</white> players; your party has <white>{size}</white>.");
 
         // ---- admin ----------------------------------------------------------------------
         d("admin.bad-id", "{prefix}<red><white>{map}</white> is not a valid id: use 1-32 of a-z, 0-9, _ and -.");

@@ -103,6 +103,7 @@ public final class InstanceListener implements Listener {
         Player player = event.getPlayer();
         plugin.getArenas().leave(player, false);
         plugin.getEditor().quit(player);
+        plugin.getParties().quit(player);
     }
 
     /**

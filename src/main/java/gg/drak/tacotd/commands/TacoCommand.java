@@ -6,6 +6,7 @@ import gg.drak.tacotd.edit.EditTools;
 import gg.drak.tacotd.enemy.EnemyType;
 import gg.drak.tacotd.map.MapRegistry;
 import gg.drak.tacotd.map.TDMap;
+import gg.drak.tacotd.party.Party;
 import gg.drak.tacotd.tower.TowerType;
 import gg.drak.tacotd.util.Text;
 import host.plas.bou.commands.CommandContext;
@@ -23,7 +24,11 @@ import org.bukkit.entity.Player;
 public final class TacoCommand extends BaseCommand {
     public static final String ADMIN_NODE = "tacotd.admin.";
 
-    private static final List<String> PLAYER_SUBCOMMANDS = List.of("list", "play", "join", "leave", "start", "spawn", "help");
+    private static final List<String> PLAYER_SUBCOMMANDS = List.of("list", "play", "join", "leave", "start", "spawn", "party", "help");
+    private static final List<String> PARTY_SUBCOMMANDS = List.of(
+            "info", "create", "invite", "accept", "deny", "leave", "kick", "promote", "disband", "chat", "help");
+    private static final String PARTY_USAGE = "/td party (info|create|invite <player>|accept (<player>)|deny (<player>)"
+            + "|leave|kick <player>|promote <player>|disband|chat <message>|help)";
     private static final List<String> ADMIN_SUBCOMMANDS = List.of(
             "help", "create", "edit", "save", "exit", "discard", "name", "description", "path", "placement",
             "delete", "enable", "disable", "set", "info", "list", "towers", "enemies", "waves", "games",
@@ -133,11 +138,14 @@ public final class TacoCommand extends BaseCommand {
                 msg(ctx, "main-spawn.teleported");
                 break;
             }
+            case "party":
+                party(ctx);
+                break;
             case "admin":
                 admin(ctx);
                 break;
             default:
-                usage(ctx, "/td (list|play <map>|join <player>|leave|start|spawn|help|admin <subcommand>)");
+                usage(ctx, "/td (list|play <map>|join <player>|leave|start|spawn|party <subcommand>|help|admin <subcommand>)");
                 break;
         }
     }
@@ -174,7 +182,12 @@ public final class TacoCommand extends BaseCommand {
             msg(ctx, "map.unknown", "map", arg(ctx, 1));
             return;
         }
-        plugin.getArenas().play(player, map);
+        Party party = plugin.getParties().partyOf(player);
+        if (party != null && !party.isLeader(player.getUniqueId())) {
+            msg(ctx, "party.only-leader-plays");
+            return;
+        }
+        plugin.getArenas().play(player, map, plugin.getParties().others(player));
     }
 
     private void join(CommandContext ctx) {
@@ -202,6 +215,69 @@ public final class TacoCommand extends BaseCommand {
             return;
         }
         plugin.getArenas().leave(player, true);
+    }
+
+    private void party(CommandContext ctx) {
+        Player player = player(ctx);
+        if (player == null) {
+            return;
+        }
+        String sub = arg(ctx, 1).toLowerCase(Locale.ROOT);
+        switch (sub) {
+            case "":
+            case "info":
+                plugin.getParties().info(player);
+                break;
+            case "create":
+                plugin.getParties().create(player);
+                break;
+            case "invite": {
+                if (args(ctx) < 3) {
+                    usage(ctx, "/td party invite <player>");
+                    break;
+                }
+                Player target = online(ctx, arg(ctx, 2));
+                if (target != null) {
+                    plugin.getParties().invite(player, target);
+                }
+                break;
+            }
+            case "accept":
+                plugin.getParties().accept(player, arg(ctx, 2));
+                break;
+            case "deny":
+                plugin.getParties().deny(player, arg(ctx, 2));
+                break;
+            case "leave":
+                plugin.getParties().leave(player);
+                break;
+            case "kick":
+            case "promote":
+                if (args(ctx) < 3) {
+                    usage(ctx, "/td party " + sub + " <player>");
+                } else if (sub.equals("kick")) {
+                    plugin.getParties().kick(player, arg(ctx, 2));
+                } else {
+                    plugin.getParties().promote(player, arg(ctx, 2));
+                }
+                break;
+            case "disband":
+                plugin.getParties().disband(player);
+                break;
+            case "chat":
+                if (args(ctx) < 3) {
+                    usage(ctx, "/td party chat <message>");
+                } else {
+                    plugin.getParties().chat(player, rest(ctx, 2));
+                }
+                break;
+            case "help":
+                msg(ctx, "help.party");
+                break;
+            default:
+                usage(ctx, PARTY_USAGE);
+                break;
+        }
     }
 
     // ---- admins -------------------------------------------------------------------------
@@ -594,6 +670,28 @@ public final class TacoCommand extends BaseCommand {
 
     // ---- tab completion -----------------------------------------------------------------
 
+    private List<String> completeParty(CommandContext ctx, int count, String last) {
+        if (count == 2) {
+            return filter(PARTY_SUBCOMMANDS, last);
+        }
+        if (count != 3 || !(ctx.getCommandSender() instanceof Player)) {
+            return List.of();
+        }
+        Player player = (Player) ctx.getCommandSender();
+        switch (arg(ctx, 1).toLowerCase(Locale.ROOT)) {
+            case "invite":
+                return onlineNames(last);
+            case "accept":
+            case "deny":
+                return filter(plugin.getParties().inviters(player), last);
+            case "kick":
+            case "promote":
+                return filter(plugin.getParties().memberNames(player), last);
+            default:
+                return List.of();
+        }
+    }
+
     @Override
     protected List<String> complete(CommandContext ctx) {
         CommandSender sender = ctx.getCommandSender();
@@ -613,6 +711,9 @@ public final class TacoCommand extends BaseCommand {
             }
             if (count == 2 && first.equals("join")) {
                 return onlineNames(last);
+            }
+            if (first.equals("party")) {
+                return completeParty(ctx, count, last);
             }
             return List.of();
         }

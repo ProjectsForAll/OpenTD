@@ -34,6 +34,8 @@ public final class MainConfig extends SimpleConfiguration {
         waveDelaySeconds();
         endDelaySeconds();
         allowFlight();
+        partyMaxSize();
+        partyInviteSeconds();
         beamEnabled();
         beamTicks();
         flyHeight();
@@ -154,6 +156,20 @@ public final class MainConfig extends SimpleConfiguration {
     public boolean allowFlight() {
         return getOrSetDefault("games.allow-flight", true);
     }
+
+    // ---- parties ------------------------------------------------------------------------
+
+    /** The most players a party holds, its leader included. */
+    public int partyMaxSize() {
+        return Math.max(2, getOrSetDefault("parties.max-size", 4));
+    }
+
+    /** Seconds a party invite stays open. */
+    public int partyInviteSeconds() {
+        return Math.max(5, getOrSetDefault("parties.invite-seconds", 60));
+    }
+
+    // ---- effects ------------------------------------------------------------------------
 
     /** Whether tower shots draw a guardian beam to their target. */
     public boolean beamEnabled() {

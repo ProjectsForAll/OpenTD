@@ -16,7 +16,7 @@ softdepend: [WorldEdit, FastAsyncWorldEdit]
 commands:
   tacotd:
     description: Play tower defense maps, and administer them
-    usage: /td (list|play <map>|join <player>|leave|start|spawn|help|admin <subcommand>)
+    usage: /td (list|play <map>|join <player>|leave|start|spawn|party <subcommand>|help|admin <subcommand>)
     aliases: [td, taco]
     permission: tacotd.play
   tdpos1:
@@ -30,7 +30,7 @@ commands:
 
 permissions:
   tacotd.play:
-    description: /td list, play, join, leave, start and spawn
+    description: /td list, play, join, leave, start, spawn and party
     default: true
   tacotd.admin:
     description: Every /td admin subcommand

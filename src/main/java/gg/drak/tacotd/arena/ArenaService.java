@@ -122,8 +122,31 @@ public final class ArenaService {
 
     /** Starts a new game of {@code map} with {@code player} in it. */
     public void play(Player player, TDMap map) {
+        play(player, map, List.of());
+    }
+
+    /**
+     * Starts a new game of {@code map} with {@code player} and {@code party} in it. Party members
+     * who are playing or editing stay where they are; the rest must fit the map's player limit.
+     */
+    public void play(Player player, TDMap map, List<Player> party) {
         if (busy(player)) {
             messages().send(player, "general.busy");
+            return;
+        }
+        List<Player> coming = new ArrayList<>();
+        for (Player member : party) {
+            if (member.isOnline() && !member.equals(player)) {
+                if (busy(member)) {
+                    messages().send(player, "party.member-busy", "player", member.getName());
+                } else {
+                    coming.add(member);
+                }
+            }
+        }
+        if (1 + coming.size() > map.getMaxPlayers()) {
+            messages().send(player, "party.too-big", "map", Text.raw(map.getName()), "max", map.getMaxPlayers(),
+                    "size", 1 + coming.size());
             return;
         }
         if (!map.isPlayable()) {
@@ -159,10 +182,15 @@ public final class ArenaService {
         Cuboid footprint = new Cuboid(world.getName(), startX, originY, 0,
                 startX + sizeX - 1, world.getMaxHeight() - 1, sizeZ - 1);
         ArenaInstance game = new ArenaInstance(world, startX, sizeX + gap, area, footprint, startX, originY, 0, snapshot, waves);
-        game.getPlayers().add(player.getUniqueId());
-        byPlayer.put(player.getUniqueId(), game);
+        List<Player> everyone = new ArrayList<>();
+        everyone.add(player);
+        everyone.addAll(coming);
+        for (Player member : everyone) {
+            game.getPlayers().add(member.getUniqueId());
+            byPlayer.put(member.getUniqueId(), game);
+            messages().send(member, "game.loading", "map", Text.raw(snapshot.getName()));
+        }
         games.add(game);
-        messages().send(player, "game.loading", "map", Text.raw(snapshot.getName()));
         plugin.getSchematics().paste(snapshot.mapFile(), world, startX, originY, 0, true)
                 .whenComplete((size, error) -> Tasks.sync(() -> loaded(game, error)));
     }

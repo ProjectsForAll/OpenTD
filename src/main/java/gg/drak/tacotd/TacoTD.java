@@ -15,6 +15,7 @@ import gg.drak.tacotd.instance.Passage;
 import gg.drak.tacotd.map.MapRegistry;
 import gg.drak.tacotd.map.Schematics;
 import gg.drak.tacotd.map.WorldEditBridge;
+import gg.drak.tacotd.party.PartyService;
 import gg.drak.tacotd.profile.MainSpawn;
 import gg.drak.tacotd.profile.StashService;
 import gg.drak.tacotd.tower.TowerRegistry;
@@ -61,6 +62,7 @@ public final class TacoTD extends BetterPlugin {
     private Schematics schematics;
     private ArenaService arenas;
     private EditService editor;
+    private PartyService parties;
 
     @Override
     public void onBaseEnabled() {
@@ -89,6 +91,7 @@ public final class TacoTD extends BetterPlugin {
         }
         arenas = new ArenaService(this);
         editor = new EditService(this);
+        parties = new PartyService(this);
 
         tdWorld.start();
 
