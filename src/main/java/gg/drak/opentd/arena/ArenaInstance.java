@@ -22,7 +22,8 @@ import org.bukkit.World;
  * wave, the enemies on the paths and the towers on the placement spots.
  *
  * <p>The game keeps a {@link TDMap#snapshot() snapshot} of the map, so saving or reloading the
- * map never changes a game in progress. Money and lives are shared by every player.
+ * map never changes a game in progress. Money and lives are shared by every player. Its
+ * {@link GameType} decides whether the wave set ends or plays forever.
  */
 @Getter
 public final class ArenaInstance extends Instance {
@@ -38,6 +39,8 @@ public final class ArenaInstance extends Instance {
     }
 
     private final TDMap map;
+    private final GameType type;
+    /** The map's wave set, made endless for an {@link GameType#INFINITE} game. */
     private final WaveSet waves;
     /** The map's pasted footprint, from its lowest layer to the top of the world: what is cleared. */
     private final Cuboid footprint;
@@ -78,10 +81,11 @@ public final class ArenaInstance extends Instance {
     private long ticks;
 
     ArenaInstance(World world, int startX, int width, Cuboid area, Cuboid footprint, int originX, int originY, int originZ,
-                  TDMap map, WaveSet waves) {
+                  TDMap map, GameType type, WaveSet waves) {
         super(world, startX, width, area, originX, originY, originZ);
         this.map = map;
-        this.waves = waves;
+        this.type = type;
+        this.waves = type == GameType.INFINITE ? waves.asEndless() : waves;
         this.footprint = footprint;
         this.money = map.getStartingMoney();
         this.lives = map.getLives();

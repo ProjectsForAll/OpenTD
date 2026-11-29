@@ -24,6 +24,11 @@ public final class WaveSet {
         this.endlessHealthStep = endlessHealthStep;
     }
 
+    /** This set with the same waves, played endless; this set itself when it already is. */
+    public WaveSet asEndless() {
+        return endless ? this : new WaveSet(id, waves, true, endlessHealthStep);
+    }
+
     /** The wave numbered {@code number} (1-based), or null past the end of a set that is not endless. */
     public Wave wave(int number) {
         if (waves.isEmpty() || number < 1) {

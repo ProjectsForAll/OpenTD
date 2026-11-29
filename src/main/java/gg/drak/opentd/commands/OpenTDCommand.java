@@ -1,6 +1,7 @@
 package gg.drak.opentd.commands;
 
 import gg.drak.opentd.arena.ArenaInstance;
+import gg.drak.opentd.arena.GameType;
 import gg.drak.opentd.edit.EditInstance;
 import gg.drak.opentd.edit.EditTools;
 import gg.drak.opentd.enemy.EnemyType;
@@ -145,7 +146,7 @@ public final class OpenTDCommand extends BaseCommand {
                 admin(ctx);
                 break;
             default:
-                usage(ctx, "/td (list|play <map>|join <player>|leave|start|spawn|party <subcommand>|help|admin <subcommand>)");
+                usage(ctx, "/td (list|play <map> (type)|join <player>|leave|start|spawn|party <subcommand>|help|admin <subcommand>)");
                 break;
         }
     }
@@ -174,7 +175,7 @@ public final class OpenTDCommand extends BaseCommand {
             return;
         }
         if (args(ctx) < 2) {
-            usage(ctx, "/td play <map>");
+            usage(ctx, "/td play <map> (type)");
             return;
         }
         TDMap map = plugin.getMaps().get(arg(ctx, 1));
@@ -182,12 +183,17 @@ public final class OpenTDCommand extends BaseCommand {
             msg(ctx, "map.unknown", "map", arg(ctx, 1));
             return;
         }
+        GameType type = args(ctx) >= 3 ? GameType.parse(arg(ctx, 2)) : GameType.NORMAL;
+        if (type == null) {
+            msg(ctx, "game.unknown-type", "type", arg(ctx, 2), "types", String.join(", ", GameType.ids()));
+            return;
+        }
         Party party = plugin.getParties().partyOf(player);
         if (party != null && !party.isLeader(player.getUniqueId())) {
             msg(ctx, "party.only-leader-plays");
             return;
         }
-        plugin.getArenas().play(player, map, plugin.getParties().others(player));
+        plugin.getArenas().play(player, map, type, plugin.getParties().others(player));
     }
 
     private void join(CommandContext ctx) {
@@ -708,6 +714,9 @@ public final class OpenTDCommand extends BaseCommand {
         if (!first.equals("admin")) {
             if (count == 2 && first.equals("play")) {
                 return filter(plugin.getMaps().playableIds(), last);
+            }
+            if (count == 3 && first.equals("play")) {
+                return filter(GameType.ids(), last);
             }
             if (count == 2 && first.equals("join")) {
                 return onlineNames(last);

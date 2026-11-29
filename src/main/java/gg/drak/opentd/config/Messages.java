@@ -39,7 +39,7 @@ public final class Messages extends SimpleConfiguration {
 
         d("help.player", "{prefix}<gray>Commands:"
                 + "<newline><white>/td list</white> <dark_gray>-</dark_gray> <gray>maps you can play"
-                + "<newline><white>/td play <map></white> <dark_gray>-</dark_gray> <gray>start a game"
+                + "<newline><white>/td play <map> (normal|infinite)</white> <dark_gray>-</dark_gray> <gray>start a game; infinite never ends"
                 + "<newline><white>/td join <player></white> <dark_gray>-</dark_gray> <gray>join someone's game"
                 + "<newline><white>/td party help</white> <dark_gray>-</dark_gray> <gray>play with friends in a party"
                 + "<newline><white>/td start</white> <dark_gray>-</dark_gray> <gray>send the next wave"
@@ -83,7 +83,10 @@ public final class Messages extends SimpleConfiguration {
         d("map.list-entry", "<click:run_command:'/td play {id}'><hover:show_text:'{description}<newline><gray>Up to {max} players<newline><yellow>Click to play'>{name}</hover></click>");
 
         // ---- games ----------------------------------------------------------------------
-        d("game.loading", "{prefix}<gray>Loading {map}<gray>...");
+        d("game.loading", "{prefix}<gray>Loading {map} <dark_gray>({type})</dark_gray><gray>...");
+        d("game.unknown-type", "{prefix}<red>No game type named <white>{type}</white>. <gray>Types: <white>{types}");
+        d("game.infinite", "{prefix}<light_purple>Infinite mode: <gray>the waves never stop. After wave <white>{waves}</white><gray>, "
+                + "enemies gain <white>{step}%</white> <gray>health every wave.");
         d("game.load-failed", "{prefix}<red><white>{map}</white> could not be loaded. Check the console.");
         d("game.title", "{map}");
         d("game.subtitle", "{description}");

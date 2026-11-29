@@ -124,16 +124,17 @@ public final class ArenaService {
 
     // ---- starting and joining -----------------------------------------------------------
 
-    /** Starts a new game of {@code map} with {@code player} in it. */
+    /** Starts a new normal game of {@code map} with {@code player} in it. */
     public void play(Player player, TDMap map) {
-        play(player, map, List.of());
+        play(player, map, GameType.NORMAL, List.of());
     }
 
     /**
-     * Starts a new game of {@code map} with {@code player} and {@code party} in it. Party members
-     * who are playing or editing stay where they are; the rest must fit the map's player limit.
+     * Starts a new game of {@code map} of the given {@code type} with {@code player} and
+     * {@code party} in it. Party members who are playing or editing stay where they are; the rest
+     * must fit the map's player limit.
      */
-    public void play(Player player, TDMap map, List<Player> party) {
+    public void play(Player player, TDMap map, GameType type, List<Player> party) {
         if (busy(player)) {
             messages().send(player, "general.busy");
             return;
@@ -185,14 +186,14 @@ public final class ArenaService {
                 startX + sizeX - 1, world.getMaxHeight() - 1, sizeZ - 1);
         Cuboid footprint = new Cuboid(world.getName(), startX, originY, 0,
                 startX + sizeX - 1, world.getMaxHeight() - 1, sizeZ - 1);
-        ArenaInstance game = new ArenaInstance(world, startX, sizeX + gap, area, footprint, startX, originY, 0, snapshot, waves);
+        ArenaInstance game = new ArenaInstance(world, startX, sizeX + gap, area, footprint, startX, originY, 0, snapshot, type, waves);
         List<Player> everyone = new ArrayList<>();
         everyone.add(player);
         everyone.addAll(coming);
         for (Player member : everyone) {
             game.getPlayers().add(member.getUniqueId());
             byPlayer.put(member.getUniqueId(), game);
-            messages().send(member, "game.loading", "map", Text.raw(snapshot.getName()));
+            messages().send(member, "game.loading", "map", Text.raw(snapshot.getName()), "type", type.id());
         }
         games.add(game);
         plugin.getSchematics().paste(snapshot.mapFile(), world, startX, originY, 0, true)
@@ -290,6 +291,10 @@ public final class ArenaService {
                 "map", Text.raw(game.getMap().getName()), "description", Text.raw(game.getMap().getDescription()));
         messages().send(player, "game.entered", "map", Text.raw(game.getMap().getName()), "money", game.getMoney(),
                 "lives", game.getLives());
+        if (game.getType() == GameType.INFINITE) {
+            messages().send(player, "game.infinite", "waves", game.getWaves().getWaves().size(),
+                    "step", Math.round(game.getWaves().getEndlessHealthStep() * 100D));
+        }
     }
 
     // ---- leaving ------------------------------------------------------------------------
@@ -1199,7 +1204,7 @@ public final class ArenaService {
         for (Player player : players(game)) {
             names.add(player.getName());
         }
-        return game.label() + " (" + game.getState().name().toLowerCase(Locale.ROOT) + ", wave " + game.getWave()
+        return game.label() + " (" + game.getType().id() + ", " + game.getState().name().toLowerCase(Locale.ROOT) + ", wave " + game.getWave()
                 + ", " + String.join(", ", names) + ")";
     }
 }
