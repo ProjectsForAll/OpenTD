@@ -61,9 +61,9 @@ sessions and stashes copy DungeonQuest (`C:\Development\Java\Plugins\DungeonQues
 | `OpenTD` | `BetterPlugin` main; builds every service in `onBaseEnabled()`; holds `ENEMY_KEY`/`PART_KEY`; is a world generator (`VoidGenerator`) |
 | `config/` | BOU `SimpleConfiguration`: `MainConfig` (`config.yml`), `Messages` (`messages.yml`, MiniMessage) |
 | `world/` | `VoidGenerator`, `TDWorld` (the OpenTD world: wiped on start, frozen at night, X-stretch allocator) |
-| `map/` | `TDMap` (a map: settings, spawn, paths, placement spots), `MapPath`, `MapRegistry` (`maps/<id>/`), `Offset`, `Schematics` (WorldEdit save/paste/clear: world work on the main thread, file IO on its own thread) |
+| `map/` | `TDMap` (a map: settings, spawn, paths, placement spots), `MapPath`, `MapRegistry` (`maps/<id>/`), `Offset`, `Schematics` (WorldEdit save/paste/clear: world work on the main thread, file IO on its own thread), `WorldEditBridge` (Bukkit world → WorldEdit world, plugin or NeoForge mod) |
 | `edit/` | `EditInstance` + `EditService` (edit sessions), `EditTools`, `EditListener`, `EditMenu`, `PathsMenu` |
-| `arena/` | `ArenaInstance` + `ArenaService` (games: waves, movement, towers, money, lives), `Enemy`, `PlacedTower`, `ArenaItems` (hotbar), `ArenaListener` (arena rules and clicks), `TowerShopMenu`, `TowerMenu`, `TowerInfo` |
+| `arena/` | `ArenaInstance` + `ArenaService` (games: waves, movement, towers, money, lives), `GameType` (`NORMAL`/`INFINITE`), `Enemy`, `PlacedTower`, `ArenaItems` (hotbar), `ArenaListener` (arena rules and clicks), `TowerShopMenu`, `TowerMenu`, `TowerInfo` |
 | `tower/` | `TowerType` (one `towers/<id>.yml`), `TowerRegistry`, `HitType`, `EffectType`, `TargetPriority` |
 | `enemy/` | `EnemyType`/`EnemyRegistry` (`enemies.yml`), `Wave`, `WaveSet`, `WaveRegistry` (`waves.yml`) |
 | `party/` | `Party` (leader, members, open invites), `PartyService` (invites, leaving, leader hand-off, party chat; in memory only) |
@@ -128,9 +128,11 @@ Its group's node must also exist in `plugin.yml`.
   - A save accepts offsets up to two blocks above the bounds.
 - **Games** copy the map with `TDMap.snapshot()` when they start, so saves and reloads never
   change a running game. Money and lives are shared by every player in the game.
-  - Each game has a `GameType`. `NORMAL` plays the map's wave set as written. `INFINITE` plays
-    it through `WaveSet.asEndless()`: the last wave repeats with `endless-health-step` more
-    health per repeat, so the game only ends when the lives run out.
+  - A wave set in `waves.yml` can itself be `endless: true`: after its last wave, that wave
+    repeats with `endless-health-step` (default 0.15, so +15%) more enemy health per repeat,
+    and the game only ends when the lives run out. The bundled `endless` set is one.
+  - Each game has a `GameType`. `NORMAL` plays the map's wave set as written, endless or not.
+    `INFINITE` always plays it endless, through `WaveSet.asEndless()`.
 - **Enemies do not pathfind.** Each one has its own health (vanilla damage is cancelled), and
   is `setAI(false)` with no gravity, non-collidable and non-persistent. It is teleported
   along its route every tick: a random entrance of its path, the path's points, then the exit
@@ -227,7 +229,8 @@ The plan didn't ask for any of these:
 ## Data
 
 - `config.yml`, `messages.yml`: plugin settings and text.
-- `towers/<id>.yml`: one tower each. `enemies.yml`: every enemy. `waves.yml`: wave sets.
+- `towers/<id>.yml`: one tower each. `enemies.yml`: every enemy. `waves.yml`: wave sets
+  (`endless`, `endless-health-step`, then the waves).
 - `maps/<id>/config.yml` + `map.schem`: one map. Deleted maps are moved to
   `maps/.deleted/<id>-<time>/`.
 - `stashes/<uuid>.yml`: players currently in an instance, or who were when the server stopped.
