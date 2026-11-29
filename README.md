@@ -18,6 +18,7 @@ any number of groups can play at once.
 | `/td list` | Maps you can play (click one to start) |
 | `/td play <map>` | Start a game |
 | `/td join <player>` | Join someone's game |
+| `/td party help` | Party commands (see below) |
 | `/td start` | Send the next wave (or use the green dye) |
 | `/td leave` | Leave your game |
 | `/td spawn` | Go to the main spawn |
@@ -32,6 +33,23 @@ Every enemy that reaches an exit costs lives. Clear every wave to win.
 While playing you can fly over the map. You can't build, break blocks, get hungry, take damage,
 gain potion effects, trample crops or catch fire. Your own inventory and state come back when
 you leave, even after a crash.
+
+## Parties
+
+Play with friends by forming a party of up to 4 players (`parties.max-size` in `config.yml`).
+
+| Command | What it does |
+|---|---|
+| `/td party invite <player>` | Invite someone, making a party if you have none |
+| `/td party accept (<player>)` / `deny (<player>)` | Answer an invite (or click it in chat) |
+| `/td party` | Show your party |
+| `/td party chat <message>` | Talk to your party |
+| `/td party leave` | Leave your party |
+| `/td party kick <player>` / `promote <player>` / `disband` | Leader only |
+
+When the leader runs `/td play <map>`, every party member who isn't already playing or editing
+comes along. The party must fit the map's player limit. Invites expire after 60 seconds
+(`parties.invite-seconds`), and parties end when the server restarts.
 
 ## Building a map
 

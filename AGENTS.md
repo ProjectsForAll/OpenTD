@@ -66,6 +66,7 @@ sessions and stashes copy DungeonQuest (`C:\Development\Java\Plugins\DungeonQues
 | `arena/` | `ArenaInstance` + `ArenaService` (games: waves, movement, towers, money, lives), `Enemy`, `PlacedTower`, `ArenaItems` (hotbar), `ArenaListener` (arena rules and clicks), `TowerShopMenu`, `TowerMenu`, `TowerInfo` |
 | `tower/` | `TowerType` (one `towers/<id>.yml`), `TowerRegistry`, `HitType`, `EffectType`, `TargetPriority` |
 | `enemy/` | `EnemyType`/`EnemyRegistry` (`enemies.yml`), `Wave`, `WaveSet`, `WaveRegistry` (`waves.yml`) |
+| `party/` | `Party` (leader, members, open invites), `PartyService` (invites, leaving, leader hand-off, party chat; in memory only) |
 | `instance/` | `Instance` base, `InstanceListener` (stay inside, quit/join, respawn), `Passage` |
 | `profile/` | `StashService` (`stashes/<uuid>.yml`), `MainSpawn` |
 | `gui/` | `Menu`/`Buttons`, copied from DungeonQuest (BOU `ScreenInstance` + `GuiLayout` shell) |
@@ -77,6 +78,7 @@ sessions and stashes copy DungeonQuest (`C:\Development\Java\Plugins\DungeonQues
 | Command | Permission | Purpose |
 |---|---|---|
 | `/td (list\|play <map>\|join <player>\|leave\|start\|spawn\|help)` (aliases `/tacotd`, `/taco`) | `tacotd.play` | Play. `start` sends the next wave; `spawn` leaves any instance for the main spawn |
+| `/td party (info\|create\|invite <player>\|accept (<player>)\|deny (<player>)\|leave\|kick <player>\|promote <player>\|disband\|chat <message>\|help)` | `tacotd.play` | Parties. `invite` makes a party if needed; the leader's `/td play` brings every free member |
 | `/td admin create <map>` | `tacotd.admin.edit` | Make a map; a player is put straight into a blank edit instance |
 | `/td admin edit <map>`, `save`, `exit`, `discard` | `tacotd.admin.edit` | Edit sessions (`edit` creates the map if missing) |
 | `/td admin name <text>`, `description <text>` | `tacotd.admin.edit` | Set the edited map's name/description (MiniMessage; saved with the session) |
@@ -163,6 +165,15 @@ Its group's node must also exist in `plugin.yml`.
   player is touched, never overwritten, and deleted only after a restore. A player who joins
   with a stash gets it back. `EditTools.strip` removes editor tools and arena hotbar items,
   because both carry `EditTools.TOOL_KEY`.
+- **Parties** (`PartyService`) are kept in memory only and end when the server stops.
+  - A player is in at most one party. It holds `parties.max-size` players (default 4), the
+    leader included. Invites last `parties.invite-seconds` (default 60).
+  - Only the leader may `/td play`. Members already playing or editing stay behind; the rest
+    must fit the map's `max-players`, or the game does not start.
+  - Quitting the server leaves the party. A leader who leaves passes the party to the
+    longest-standing member, and a party down to one member ends.
+  - Party membership does not tie anyone to a game: leaving the game keeps the party, and
+    leaving the party keeps the game.
 - Players and editors cannot teleport out of their instance except through TacoTD:
   `Passage.allow`/`done` wraps every teleport the plugin makes.
 - The default towers, `enemies.yml` and `waves.yml` are written from the jar only when absent.
@@ -198,6 +209,7 @@ The plan didn't ask for any of these:
   `upgrade` chain;
 - the enemy roster and waves DSL;
 - shared money and lives, the auto-start toggle, `/td join`, selling at `games.sell-percent`;
+- parties (`/td party`);
 - map settings: lives, starting money, wave set, max players.
 
 ## Data
