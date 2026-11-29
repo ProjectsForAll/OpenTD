@@ -19,11 +19,16 @@ import java.util.regex.Pattern;
  * Every map, one folder each under {@code plugins/TacoTD/maps/}. A folder is a map when it holds
  * a {@code config.yml}; the folder name is the map's id.
  *
+ * <p>The maps bundled in the jar are written there only when the {@code maps/} folder does not
+ * exist yet, so a bundled map a server deleted stays deleted.
+ *
  * <p>Deleting a map moves its folder to {@code maps/.deleted/}, so a map deleted by mistake can
  * be put back by moving the folder again.
  */
 public final class MapRegistry {
     private static final Pattern ID = Pattern.compile("[a-z0-9_-]{1,32}");
+    /** The maps shipped in the jar, each as {@code maps/<id>/config.yml} and {@code map.schem}. */
+    private static final String[] DEFAULTS = {"taco"};
 
     private final TacoTD plugin;
     private final Map<String, TDMap> maps = new TreeMap<>();
@@ -52,6 +57,12 @@ public final class MapRegistry {
                 if (plugin.getEditor().sessionFor(map) != null) {
                     edited.put(map.getId(), map);
                 }
+            }
+        }
+        if (!root().isDirectory()) {
+            for (String id : DEFAULTS) {
+                plugin.saveResource("maps/" + id + "/" + TDMap.CONFIG_FILE, false);
+                plugin.saveResource("maps/" + id + "/" + TDMap.MAP_FILE, false);
             }
         }
         maps.clear();
