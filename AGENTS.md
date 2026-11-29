@@ -9,8 +9,7 @@
 # OpenTD
 
 A tower defense plugin for **Paper 26.3** built on BukkitOfUtils (BOU). It plays like Bloons
-TD but is its own game. `PROJECT-PLAN.md` is the user's original design. The plugin follows
-it, with the additions listed under "Beyond the plan" below. Maps, the void world, edit
+TD but is its own game. Maps, the void world, edit
 sessions and stashes copy DungeonQuest (`C:\Development\Java\Plugins\DungeonQuest`; read its
 `AGENTS.md`), which copies OpenDuels.
 
@@ -194,11 +193,12 @@ Its group's node must also exist in `plugin.yml`.
   written the same way: only when the `maps/` folder does not exist. When adding a bundled
   map, add its id to `MapRegistry.DEFAULTS`.
 
-## Tower config: how the plan's keys are read
+## Tower config
 
-The plan's example keys are kept as they are: `structure.<n>`, `damage.hit-type`,
-`damage.effect-type`, `damage.pulse.enabled`, `damage.pulse.timing.rate`/`total`,
-`damage.amount`, `damage.buff.enabled`/`type`/`modifier`/`percent`. Their interpretation:
+Server owners write these keys in `towers/<id>.yml`, so never rename them: `structure.<n>`,
+`damage.hit-type`, `damage.effect-type`, `damage.pulse.enabled`,
+`damage.pulse.timing.rate`/`total`, `damage.amount`,
+`damage.buff.enabled`/`type`/`modifier`/`percent`. How they are read:
 
 - `structure`: one block per height above the placement spot, with `0` at the bottom. A
   `TOWER_SHOOTER` entry is the head, `shooter.material`, which is a player head by default.
@@ -213,18 +213,9 @@ The plan's example keys are kept as they are: `structure.<n>`, `damage.hit-type`
   `buff.type` **and** whose `modifiers` contain `buff.modifier`. `ANY` (or blank) matches
   everything.
 
-## Beyond the plan
-
-The plan didn't ask for any of these:
-- a player spawn point per map;
-- tower `name`, `description`, `icon`, `cost`, `buyable`, `shooter.*`, `targeting.*`
-  (range, cooldown, FIRST/LAST/STRONG/WEAK/CLOSE), `splash-radius`, `slow`, and an
-  `upgrade` chain;
-- the enemy roster and waves DSL;
-- shared money and lives, the auto-start toggle, `/td join`, selling at `games.sell-percent`;
-- the infinite game type (`/td play <map> infinite`);
-- parties (`/td party`);
-- map settings: lives, starting money, wave set, max players.
+Towers also take `name`, `description`, `icon`, `cost`, `buyable`, `shooter.*`,
+`targeting.*` (range, cooldown, `FIRST`/`LAST`/`STRONG`/`WEAK`/`CLOSE`), `splash-radius`,
+`slow`, and an `upgrade` chain.
 
 ## Data
 
