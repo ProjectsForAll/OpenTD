@@ -38,6 +38,7 @@ public final class MainConfig extends SimpleConfiguration {
         partyInviteSeconds();
         beamEnabled();
         beamTicks();
+        headYawOffset();
         flyHeight();
     }
 
@@ -179,6 +180,14 @@ public final class MainConfig extends SimpleConfiguration {
     /** How long a shot's guardian beam stays visible, in ticks. */
     public int beamTicks() {
         return Math.max(2, getOrSetDefault("effects.beam-ticks", 8));
+    }
+
+    /**
+     * Degrees added to a tower head's yaw when it turns to its target. 0 points the face at the
+     * target; 180 turns it around, for a head model whose face is drawn on its back.
+     */
+    public double headYawOffset() {
+        return decimal("effects.head-yaw-offset", 0.0);
     }
 
     /** How far above the path AIR enemies fly when their own {@code fly-height} is unset. */

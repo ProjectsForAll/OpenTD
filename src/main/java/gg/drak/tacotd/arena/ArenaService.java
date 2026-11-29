@@ -15,6 +15,7 @@ import gg.drak.tacotd.tower.TowerType;
 import gg.drak.tacotd.util.Cuboid;
 import gg.drak.tacotd.util.Tasks;
 import gg.drak.tacotd.util.Text;
+import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.ResolvableProfile;
 import host.plas.bou.libs.usched.scheduling.tasks.MyScheduledTask;
 import java.nio.charset.StandardCharsets;
@@ -41,21 +42,20 @@ import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.block.Block;
-import org.bukkit.block.BlockFace;
-import org.bukkit.block.BlockState;
-import org.bukkit.block.Skull;
 import org.bukkit.block.data.BlockData;
-import org.bukkit.block.data.Rotatable;
 import org.bukkit.entity.Ageable;
 import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Guardian;
 import org.bukkit.entity.Interaction;
+import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.util.Transformation;
+import org.bukkit.util.Vector;
 import org.joml.AxisAngle4f;
 import org.joml.Vector3f;
 
@@ -68,11 +68,15 @@ import org.joml.Vector3f;
  * once; one that is won or lost sends its players back after {@code games.end-delay-seconds}.
  */
 public final class ArenaService {
-    private static final BlockFace[] ROTATIONS = {
-            BlockFace.SOUTH, BlockFace.SOUTH_SOUTH_WEST, BlockFace.SOUTH_WEST, BlockFace.WEST_SOUTH_WEST,
-            BlockFace.WEST, BlockFace.WEST_NORTH_WEST, BlockFace.NORTH_WEST, BlockFace.NORTH_NORTH_WEST,
-            BlockFace.NORTH, BlockFace.NORTH_NORTH_EAST, BlockFace.NORTH_EAST, BlockFace.EAST_NORTH_EAST,
-            BlockFace.EAST, BlockFace.EAST_SOUTH_EAST, BlockFace.SOUTH_EAST, BlockFace.SOUTH_SOUTH_EAST};
+    /**
+     * A skull item model fills the lower half of its block space, so an item display draws it
+     * a quarter block below its own position. Lifting the model by that much inside the
+     * display's transformation puts the head's centre on the entity, which is the point the
+     * entity's yaw and pitch turn it around.
+     */
+    private static final Vector3f HEAD_LIFT = new Vector3f(0F, 0.25F, 0F);
+    /** Ticks a head takes to swing to a new target. */
+    private static final int HEAD_TURN_TICKS = 2;
     /** The guardian's eye sits this far above its feet, so its beam starts at the head's centre. */
     private static final double GUARDIAN_EYE = 0.425;
 
@@ -386,6 +390,7 @@ public final class ArenaService {
         }
         for (PlacedTower tower : game.getTowers().values()) {
             remove(tower.getBeamer());
+            remove(tower.getHead());
         }
     }
 
@@ -867,22 +872,27 @@ public final class ArenaService {
         }
     }
 
-    /** Turns a standing head toward {@code at}. Wall heads and other blocks stay as they are. */
-    private static void face(PlacedTower tower, Location at) {
-        Block block = tower.getBase().clone().add(0, tower.getType().shooterHeight(), 0).getBlock();
-        BlockData data = block.getBlockData();
-        if (!(data instanceof Rotatable)) {
+    /**
+     * Points the tower's head display straight at {@code at}, yaw and pitch. A shooter that is a
+     * plain block has no head display and stays as it is.
+     */
+    private void face(PlacedTower tower, Location at) {
+        Entity head = tower.getHead() == null ? null : Bukkit.getEntity(tower.getHead());
+        if (head == null) {
             return;
         }
-        double dx = at.getX() - (block.getX() + 0.5);
-        double dz = at.getZ() - (block.getZ() + 0.5);
-        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
-        int index = Math.floorMod(Math.round(yaw / 22.5F), 16);
-        Rotatable rotatable = (Rotatable) data;
-        if (rotatable.getRotation() != ROTATIONS[index]) {
-            rotatable.setRotation(ROTATIONS[index]);
-            block.setBlockData(rotatable, false);
+        Vector direction = at.toVector().subtract(tower.shooter().toVector());
+        if (direction.lengthSquared() < 1.0E-6) {
+            return;
         }
+        Location look = head.getLocation().setDirection(direction);
+        head.setRotation(look.getYaw() + (float) plugin.getMainConfig().headYawOffset(), look.getPitch());
+    }
+
+    /** Whether {@code material} is a mob or player head or skull, drawn as a turning display. */
+    private static boolean isHead(Material material) {
+        String name = material.name();
+        return !name.contains("WALL") && (name.endsWith("_HEAD") || name.endsWith("_SKULL")) && material.isItem();
     }
 
     /** Builds {@code type} on spot {@code spot} for {@code player}, taking its cost from the game's money. */
@@ -971,8 +981,12 @@ public final class ArenaService {
             Block block = at.getBlock();
             tower.getReplaced().putIfAbsent(block.getLocation(), block.getBlockData().clone());
             if (TowerType.SHOOTER.equals(entry.getValue())) {
-                block.setType(type.getShooterMaterial(), false);
-                applyProfile(block, type);
+                if (isHead(type.getShooterMaterial())) {
+                    block.setType(Material.AIR, false);
+                    spawnHead(game, tower);
+                } else {
+                    block.setType(type.getShooterMaterial(), false);
+                }
             } else {
                 Material material = Material.matchMaterial(entry.getValue());
                 block.setType(material == null || !material.isBlock() ? Material.STONE : material, false);
@@ -1004,6 +1018,10 @@ public final class ArenaService {
             blocks.get(i).getKey().getBlock().setBlockData(blocks.get(i).getValue(), false);
         }
         tower.getReplaced().clear();
+        if (tower.getHead() != null) {
+            remove(tower.getHead());
+            tower.setHead(null);
+        }
         if (tower.getBeamer() != null) {
             game.getSpotOf().remove(tower.getBeamer());
             remove(tower.getBeamer());
@@ -1012,29 +1030,44 @@ public final class ArenaService {
     }
 
     /**
-     * Gives a player head its skin: a base64 {@code texture}, else the skin of player
-     * {@code owner}, which the server looks up by name. Other heads have no skin to set.
+     * The tower's head as an item display at the shooter's centre, so it can turn freely toward
+     * its target. Turns are interpolated over {@link #HEAD_TURN_TICKS}.
      */
-    private static void applyProfile(Block block, TowerType type) {
-        BlockState state = block.getState();
-        if (!(state instanceof Skull)) {
-            return;
+    private void spawnHead(ArenaInstance game, PlacedTower tower) {
+        TowerType type = tower.getType();
+        ItemStack item = new ItemStack(type.getShooterMaterial());
+        ResolvableProfile profile = profile(type);
+        if (profile != null && type.getShooterMaterial() == Material.PLAYER_HEAD) {
+            item.setData(DataComponentTypes.PROFILE, profile);
         }
-        Skull skull = (Skull) state;
-        ResolvableProfile profile = null;
+        ItemDisplay head = game.getWorld().spawn(tower.shooter(), ItemDisplay.class, entity -> {
+            entity.setPersistent(false);
+            entity.setItemStack(item);
+            entity.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
+            entity.setTransformation(new Transformation(HEAD_LIFT, new AxisAngle4f(), new Vector3f(1F, 1F, 1F), new AxisAngle4f()));
+            entity.setTeleportDuration(HEAD_TURN_TICKS);
+            entity.setRotation((float) plugin.getMainConfig().headYawOffset(), 0F);
+            entity.getPersistentDataContainer().set(TacoTD.PART_KEY, PersistentDataType.BYTE, (byte) 1);
+        });
+        tower.setHead(head.getUniqueId());
+    }
+
+    /**
+     * A player head's skin: a base64 {@code texture}, else the skin of player {@code owner},
+     * which the client looks up by name. Null when neither is set.
+     */
+    private static ResolvableProfile profile(TowerType type) {
         if (type.getShooterTexture() != null && !type.getShooterTexture().isBlank()) {
             String texture = type.getShooterTexture().trim();
-            profile = ResolvableProfile.resolvableProfile()
+            return ResolvableProfile.resolvableProfile()
                     .uuid(UUID.nameUUIDFromBytes(texture.getBytes(StandardCharsets.UTF_8)))
                     .addProperty(new ProfileProperty("textures", texture))
                     .build();
-        } else if (type.getShooterOwner() != null && !type.getShooterOwner().isBlank()) {
-            profile = ResolvableProfile.resolvableProfile().name(type.getShooterOwner().trim()).build();
         }
-        if (profile != null) {
-            skull.setProfile(profile);
-            skull.update(true, false);
+        if (type.getShooterOwner() != null && !type.getShooterOwner().isBlank()) {
+            return ResolvableProfile.resolvableProfile().name(type.getShooterOwner().trim()).build();
         }
+        return null;
     }
 
     // ---- placement pads -----------------------------------------------------------------

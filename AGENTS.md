@@ -145,7 +145,12 @@ Its group's node must also exist in `plugin.yml`.
   - `PlayerInteractEntityEvent` is filtered to `HAND` and debounced.
 - **Towers** are real blocks, placed with physics off.
   - The blocks they replace are remembered and put back when the tower is sold or upgraded.
-  - A standing head is rotated toward its target.
+  - A head or skull shooter is not a block but an `ItemDisplay` at the shooter's centre (its
+    block is left as air). Each shot turns it, yaw and pitch, straight at the target through
+    `setRotation`, interpolated by `setTeleportDuration`. The skull model is lifted 0.25 in
+    the display's transformation so it turns around its own centre.
+    `effects.head-yaw-offset` (degrees, default 0) corrects the facing if a head looks away.
+    Any other shooter material stays a plain, unturned block.
   - The shot beam is an invisible, AI-less, invulnerable `Guardian`. Its eye sits at the head's
     centre, it is pointed at the target with `setTarget` + `setLaser(true)`, and it is cleared
     after `effects.beam-ticks`. With `effects.guardian-beam: false`, a particle line is

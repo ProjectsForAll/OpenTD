@@ -22,6 +22,8 @@ public final class PlacedTower {
     /** Money spent on it, buying and upgrading, for the sell price. */
     private int spent;
     private long nextShot;
+    /** The item display drawing its head; null when the shooter is a plain block. */
+    private UUID head;
     /** The invisible guardian that draws the shot beam; null when beams are off. */
     private UUID beamer;
     /** Tick the beam is switched off again. */
