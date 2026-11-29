@@ -77,7 +77,7 @@ sessions and stashes copy DungeonQuest (`C:\Development\Java\Plugins\DungeonQues
 
 | Command | Permission | Purpose |
 |---|---|---|
-| `/td (list\|play <map>\|join <player>\|leave\|start\|spawn\|help)` (aliases `/opentd`, `/otd`) | `opentd.play` | Play. `start` sends the next wave; `spawn` leaves any instance for the main spawn |
+| `/td (list\|play <map> (type)\|join <player>\|leave\|start\|spawn\|help)` (aliases `/opentd`, `/otd`) | `opentd.play` | Play. `type` is `normal` (default) or `infinite`; `start` sends the next wave; `spawn` leaves any instance for the main spawn |
 | `/td party (info\|create\|invite <player>\|accept (<player>)\|deny (<player>)\|leave\|kick <player>\|promote <player>\|disband\|chat <message>\|help)` | `opentd.play` | Parties. `invite` makes a party if needed; the leader's `/td play` brings every free member |
 | `/td admin create <map>` | `opentd.admin.edit` | Make a map; a player is put straight into a blank edit instance |
 | `/td admin edit <map>`, `save`, `exit`, `discard` | `opentd.admin.edit` | Edit sessions (`edit` creates the map if missing) |
@@ -128,6 +128,9 @@ Its group's node must also exist in `plugin.yml`.
   - A save accepts offsets up to two blocks above the bounds.
 - **Games** copy the map with `TDMap.snapshot()` when they start, so saves and reloads never
   change a running game. Money and lives are shared by every player in the game.
+  - Each game has a `GameType`. `NORMAL` plays the map's wave set as written. `INFINITE` plays
+    it through `WaveSet.asEndless()`: the last wave repeats with `endless-health-step` more
+    health per repeat, so the game only ends when the lives run out.
 - **Enemies do not pathfind.** Each one has its own health (vanilla damage is cancelled), and
   is `setAI(false)` with no gravity, non-collidable and non-persistent. It is teleported
   along its route every tick: a random entrance of its path, the path's points, then the exit
@@ -217,6 +220,7 @@ The plan didn't ask for any of these:
   `upgrade` chain;
 - the enemy roster and waves DSL;
 - shared money and lives, the auto-start toggle, `/td join`, selling at `games.sell-percent`;
+- the infinite game type (`/td play <map> infinite`);
 - parties (`/td party`);
 - map settings: lives, starting money, wave set, max players.
 

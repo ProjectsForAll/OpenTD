@@ -16,7 +16,7 @@ any number of groups can play at once.
 | Command | What it does |
 |---|---|
 | `/td list` | Maps you can play (click one to start) |
-| `/td play <map>` | Start a game |
+| `/td play <map> (type)` | Start a game. `type` is `normal` (default) or `infinite` |
 | `/td join <player>` | Join someone's game |
 | `/td party help` | Party commands (see below) |
 | `/td start` | Send the next wave (or use the green dye) |
@@ -27,6 +27,9 @@ To play:
 1. Right click a glowing green pad to buy a tower there.
 2. Right click a tower to upgrade it, change what it aims at, or sell it.
 3. Use **Start Wave** to send the next wave. **Auto Start** sends waves one after another.
+
+In an **infinite** game the waves never stop: after the map's last wave, that wave keeps coming
+with tougher enemies each time, until you run out of lives.
 
 Every enemy that reaches an exit costs lives. Clear every wave to win.
 
