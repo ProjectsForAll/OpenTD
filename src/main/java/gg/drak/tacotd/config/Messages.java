@@ -33,7 +33,7 @@ public final class Messages extends SimpleConfiguration {
         d("general.usage", "{prefix}<red>Usage: <white>{usage}</white>");
         d("general.reloaded", "{prefix}<green>Configuration, enemies, waves, towers and maps reloaded.");
         d("general.busy", "{prefix}<red>You cannot do that while playing or editing a map.");
-        d("general.fawe-missing", "{prefix}<red>FastAsyncWorldEdit is not installed, so maps cannot be loaded.");
+        d("general.worldedit-missing", "{prefix}<red>WorldEdit is not installed, so maps cannot be loaded.");
         d("general.world-missing", "{prefix}<red>The TacoTD world is not loaded. Check the console.");
         d("general.bad-number", "{prefix}<red><white>{value}</white> is not a valid number.");
 

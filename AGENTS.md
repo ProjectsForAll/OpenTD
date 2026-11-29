@@ -20,21 +20,29 @@ sessions and stashes copy DungeonQuest (`C:\Development\Java\Plugins\DungeonQues
 .\gradlew.bat build          # build/libs/TacoTD-<version>.jar
 ```
 
-- Compiled for **Java 11** (`options.release = 11`), BOU's language level, on a JDK 25
-  toolchain, because paper-api 26.x ships Java 25 class files. Don't use records, switch
-  expressions or arrow `case`s, `instanceof` patterns, text blocks or Java 12+ APIs. Use
-  Lombok `@Value @Accessors(fluent = true)` where a record would go.
+- Compiled for **Java 25** (`options.release = 25`) on a JDK 25 toolchain. This differs from
+  DungeonQuest's `--release 11`: WorldEdit 7.4's API types (`BlockVector3` and the rest) are
+  records, which javac cannot resolve below release 16, and Paper 26.x needs Java 25 anyway.
+  The code is still written in Java 11 style (Lombok `@Value @Accessors(fluent = true)` where
+  a record would go); keep it that way for consistency with the other DrakGG plugins.
 - Gradle 9.6.1; its daemon runs on Java 25 (`gradle/gradle-daemon-jvm.properties`).
 - `compileOnly` dependencies:
   - paper-api `26.3.build.175-stable`. Check another line with `.\gradlew.bat compileJava '-PpaperApi=<version>'`.
   - BOU `gg.drak:BukkitOfUtils:1.19.6`. Never shade it.
-  - FastAsyncWorldEdit, through the IntellectualSites BOM 1.56.
+  - WorldEdit `worldedit-core` + `worldedit-bukkit` 7.4.6 (EngineHub repo). Only the plain
+    WorldEdit API is used, never FAWE-only calls, so WorldEdit or FastAsyncWorldEdit can be
+    installed.
 
   Nothing is shaded.
-- There are no tests. **Status (2026-11-28):** smoke-tested on Paper 26.3-262 with BOU 1.19.6
-  and FAWE 2.16.3. It enables, writes its default files, creates the world, and the console
-  admin commands work. The in-game flows have **not** been tested with a client: editing,
-  saving and pasting maps, playing games, the guardian beams, and the menus.
+- There are no tests. **Status (2026-11-28):** smoke-tested on Paper 26.3-262 with BOU 1.19.6,
+  first with FAWE 2.16.3 and then with WorldEdit 7.4.6. It enables, writes its default files,
+  creates the world, and the console admin commands work. The in-game flows have **not** been
+  tested with a client: editing, saving and pasting maps, playing games, the guardian beams,
+  and the menus.
+- **WorldEdit runs on the main thread.** `Schematics` copies and pastes blocks on the main
+  thread and reads and writes schematic files on its worker. It clears 4 chunk columns per
+  tick so ending a game never freezes the server. Never call the WorldEdit API off the main
+  thread: plain WorldEdit is not thread-safe, unlike FAWE.
 
 ## Layout (`src/main/java/gg/drak/tacotd`)
 
@@ -43,7 +51,7 @@ sessions and stashes copy DungeonQuest (`C:\Development\Java\Plugins\DungeonQues
 | `TacoTD` | `BetterPlugin` main; builds every service in `onBaseEnabled()`; holds `ENEMY_KEY`/`PART_KEY`; is a world generator (`VoidGenerator`) |
 | `config/` | BOU `SimpleConfiguration`: `MainConfig` (`config.yml`), `Messages` (`messages.yml`, MiniMessage) |
 | `world/` | `VoidGenerator`, `TDWorld` (the TacoTD world: wiped on start, frozen at night, X-stretch allocator) |
-| `map/` | `TDMap` (a map: settings, spawn, paths, placement spots), `MapPath`, `MapRegistry` (`maps/<id>/`), `Offset`, `Schematics` (FAWE save/paste/clear on its own thread) |
+| `map/` | `TDMap` (a map: settings, spawn, paths, placement spots), `MapPath`, `MapRegistry` (`maps/<id>/`), `Offset`, `Schematics` (WorldEdit save/paste/clear: world work on the main thread, file IO on its own thread) |
 | `edit/` | `EditInstance` + `EditService` (edit sessions), `EditTools`, `EditListener`, `EditMenu`, `PathsMenu` |
 | `arena/` | `ArenaInstance` + `ArenaService` (games: waves, movement, towers, money, lives), `Enemy`, `PlacedTower`, `ArenaItems` (hotbar), `ArenaListener` (arena rules and clicks), `TowerShopMenu`, `TowerMenu`, `TowerInfo` |
 | `tower/` | `TowerType` (one `towers/<id>.yml`), `TowerRegistry`, `HitType`, `EffectType`, `TargetPriority` |
@@ -96,8 +104,8 @@ Its group's node must also exist in `plugin.yml`.
   - Its difficulty is always normal, because peaceful removes hostile enemies.
   - Gamerules come from `world.gamerules.<id>`.
 - **Instances** sit side by side along X at `z = 0`, sharing `TDWorld.allocate` and
-  `world.max-instances`. A stretch is released only in the completion callback of the FAWE
-  clear. A game clears its map's x/z footprint from the paste height to the world top, which
+  `world.max-instances`. A stretch is released only in the completion callback of the
+  `Schematics` clear. A game clears its map's x/z footprint from the paste height to the world top, which
   also covers the tower blocks. An edit session clears only the chunks loaded during it,
   as in DungeonQuest.
 - **Maps** are saved with their air, using the bounds' lowest corner as the clipboard origin, and

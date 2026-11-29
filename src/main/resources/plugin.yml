@@ -5,10 +5,11 @@ main: '${main}'
 api-version: '26.3'
 
 author: Drak
-description: Tower defense games on FastAsyncWorldEdit maps, with an in-game map editor.
+description: Tower defense games on WorldEdit maps, with an in-game map editor.
 
 depend: [BukkitOfUtils]
-softdepend: [FastAsyncWorldEdit, WorldEdit]
+# FastAsyncWorldEdit provides the WorldEdit API too; it is listed so TacoTD loads after it.
+softdepend: [WorldEdit, FastAsyncWorldEdit]
 
 # Commands must all be declared here: TacoTD binds each one by name at startup.
 commands:

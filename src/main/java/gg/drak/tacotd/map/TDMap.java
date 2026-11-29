@@ -12,7 +12,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 /**
- * A tower defense map: its FastAsyncWorldEdit schematic ({@code map.schem}) and its
+ * A tower defense map: its WorldEdit schematic ({@code map.schem}) and its
  * {@code config.yml} of name, description, settings, player spawn, enemy paths and tower
  * placement spots. Maps are built and changed in edit sessions and only ever played in an
  * arena instance pasted for that game.

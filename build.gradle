@@ -12,9 +12,9 @@ def paperApi = findProperty('paperApi') ?: '26.3.build.175-stable'
 group = properties['group']
 version = properties['version']
 
-// paper-api 26.x ships Java 25 class files, which only a JDK 25 javac can read, so the
-// toolchain is 25. The plugin itself is compiled for Java 11 (`options.release`), the same
-// language level as BukkitOfUtils: no records, switch expressions or instanceof patterns.
+// Paper 26.x runs on Java 25 and ships Java 25 class files, so the toolchain and the release
+// are both 25. A lower release cannot work: WorldEdit 7.4's API types (BlockVector3 and the
+// rest) are records, which javac only resolves at release 16 and up.
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(25)
@@ -33,7 +33,7 @@ repositories {
         url = 'https://repo.codemc.io/repository/streamline-essentials/'
     }
 
-    // WorldEdit's own artifacts, which FastAsyncWorldEdit's API refers to.
+    // WorldEdit.
     maven {
         url = 'https://maven.enginehub.org/repo/'
     }
@@ -47,24 +47,17 @@ dependencies {
     // Never shade or ship it.
     compileOnly 'gg.drak:BukkitOfUtils:1.19.6'
 
-    // FastAsyncWorldEdit: maps are FAWE schematics. Only its API is used.
-    compileOnly platform('com.intellectualsites.bom:bom-newest:1.56')
-    compileOnly 'com.fastasyncworldedit:FastAsyncWorldEdit-Core'
-    compileOnly('com.fastasyncworldedit:FastAsyncWorldEdit-Bukkit') {
+    // WorldEdit: maps are WorldEdit schematics. Only its API is used, which FastAsyncWorldEdit
+    // also provides, so either one can be installed.
+    compileOnly 'com.sk89q.worldedit:worldedit-core:7.4.6'
+    compileOnly('com.sk89q.worldedit:worldedit-bukkit:7.4.6') {
         transitive = false
-    }
-}
-
-// paper-api declares Java 25 as its minimum; this lets a Java 11 compile resolve it anyway.
-configurations.named('compileClasspath') {
-    attributes {
-        attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 25)
     }
 }
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
-    options.release = 11
+    options.release = 25
     options.compilerArgs += ['-Xlint:deprecation']
 }
 

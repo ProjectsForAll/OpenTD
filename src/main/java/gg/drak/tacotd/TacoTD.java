@@ -83,7 +83,7 @@ public final class TacoTD extends BetterPlugin {
         if (worldEditPresent()) {
             schematics = new Schematics();
         } else {
-            logWarning("FastAsyncWorldEdit is not installed: maps cannot be played or edited until it is.");
+            logWarning("WorldEdit is not installed: maps cannot be played or edited until it is.");
         }
         arenas = new ArenaService(this);
         editor = new EditService(this);
@@ -143,10 +143,10 @@ public final class TacoTD extends BetterPlugin {
         maps.load();
     }
 
-    /** Whether a plugin providing the WorldEdit API is enabled. */
+    /** Whether a plugin providing the WorldEdit API is enabled: WorldEdit, or FastAsyncWorldEdit. */
     public static boolean worldEditPresent() {
-        return Bukkit.getPluginManager().isPluginEnabled("FastAsyncWorldEdit")
-                || Bukkit.getPluginManager().isPluginEnabled("WorldEdit");
+        return Bukkit.getPluginManager().isPluginEnabled("WorldEdit")
+                || Bukkit.getPluginManager().isPluginEnabled("FastAsyncWorldEdit");
     }
 
     /** Whether another instance, played or edited, may be made now. */

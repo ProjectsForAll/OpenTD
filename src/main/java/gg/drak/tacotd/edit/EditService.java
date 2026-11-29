@@ -115,7 +115,7 @@ public final class EditService {
             return;
         }
         if (plugin.getSchematics() == null) {
-            messages().send(player, "general.fawe-missing");
+            messages().send(player, "general.worldedit-missing");
             return;
         }
         if (!plugin.getTdWorld().isLoaded()) {

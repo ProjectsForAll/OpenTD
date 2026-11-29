@@ -9,7 +9,7 @@ any number of groups can play at once.
 
 - Paper 26.3 (Java 25)
 - [BukkitOfUtils](https://modrinth.com/plugin/bukkitofutils) 1.19.6 or newer
-- FastAsyncWorldEdit (or WorldEdit), which stores the maps
+- WorldEdit 7.4+, which stores the maps (FastAsyncWorldEdit works too: it provides the same API)
 
 ## Playing
 
