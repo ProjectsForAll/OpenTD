@@ -180,6 +180,9 @@ Its group's node must also exist in `plugin.yml`.
   The `towers/` folder is filled only when the folder itself does not exist, so towers a
   server deleted stay deleted. When adding a bundled tower, add its id to
   `TowerRegistry.DEFAULTS`.
+- The bundled map `taco` (`src/main/resources/maps/taco/`: `config.yml` + `map.schem`) is
+  written the same way: only when the `maps/` folder does not exist. When adding a bundled
+  map, add its id to `MapRegistry.DEFAULTS`.
 
 ## Tower config: how the plan's keys are read
 
